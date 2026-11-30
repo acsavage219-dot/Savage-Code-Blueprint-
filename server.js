@@ -39,7 +39,7 @@ Return valid JSON only, with this shape:
   {"title":"Mix and effects","category":"Mix","summary":"...","steps":["..."],"stock_tool":"...","settings":{"...":"..."}}
  ]
 }
-Rules: be specific, actionable, and honest. Do not invent sounds that are not audible. Clearly label uncertain tempo/key. Use only built-in/stock tools and effects for the chosen DAW. Give conservative starting settings, not false precision. Avoid generic advice. Do not claim you measured the full track.`;
+Rules: be specific, only give factual information, actionable, and honest. Do not invent sounds that are not audible. Clearly label uncertain tempo/key. Use only built-in/stock tools and effects for the chosen DAW. Give conservative starting settings, not false precision. Avoid generic advice. Do not hallucinate, Do not claim you measured the full track.`;
 
     const body = {
       contents: [{
@@ -55,7 +55,7 @@ Rules: be specific, actionable, and honest. Do not invent sounds that are not au
       }
     };
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-2.32-hydrogen";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
     const aiResponse = await fetch(url, {
       method: "POST",
