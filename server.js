@@ -1,85 +1,85 @@
-const express = require('express');
-const path = require('path');
-const { GoogleGenAI } = require('@google/genai');
+// Small Node.js backend. Keep your Gemini API key on the server; never put it in app.js.
+const express = require("express");
+const multer = require("multer");
+const path = require("path");
 
 const app = express();
-const PORT = process.env.PORT || 8080;
-
-app.use(express.json({ limit: '25mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
-
-const ai = process.env.GEMINI_API_KEY
-  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-  : null;
-
-app.get('/api/config', (req, res) => {
-  res.json({
-    firebase: {
-      apiKey: process.env.FIREBASE_API_KEY || '',
-      authDomain: process.env.FIREBASE_AUTH_DOMAIN || '',
-      projectId: process.env.FIREBASE_PROJECT_ID || ''
-    }
-  });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024 } // Selected 15-second mono WAV is normally well below this.
 });
 
-app.post('/api/analyze', async (req, res) => {
+app.use(express.static(__dirname));
+
+app.post("/api/blueprint", upload.single("audio"), async (req, res) => {
   try {
-    if (!ai) {
-      return res.status(500).json({ error: 'GEMINI_API_KEY is not configured.' });
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(500).json({ error: "The server is missing GEMINI_API_KEY." });
+    }
+    if (!req.file) return res.status(400).json({ error: "No selected audio clip was received." });
+
+    const daw = String(req.body.daw || "BandLab").slice(0, 40);
+    const clipStart = Number(req.body.clipStart || 0);
+    const clipEnd = Number(req.body.clipEnd || 0);
+    if (!Number.isFinite(clipStart) || !Number.isFinite(clipEnd) || clipEnd <= clipStart || clipEnd - clipStart > 15.1) {
+      return res.status(400).json({ error: "The selected clip must be 15 seconds or shorter." });
     }
 
-    const { trackNotes, daw, audioBase64, audioMimeType, audioFileName } = req.body || {};
-    const targetDaw = daw || 'BandLab';
-    const notes = trackNotes || 'Cinematic luxury funk groove with warm analog bass, crisp drums, and layered vocals.';
-
-    const promptText = `You are The Savage Code Blueprint AI-to-MIDI and DAW remake engine.
-Target DAW: ${targetDaw}
-User Track Notes: "${notes}"
-${audioFileName ? `Audio File: ${audioFileName}` : 'No audio uploaded; analyze from notes.'}
-
-Analyze the audio and notes to generate an actionable ${targetDaw} remake blueprint.
-Return ONLY valid JSON with these exact four string keys (no markdown fences):
+    const prompt = `You are a precise music-production assistant. Analyze ONLY the supplied audio clip and create practical Studio Patch Cards for ${daw}.
+The clip is from ${clipStart.toFixed(1)}s to ${clipEnd.toFixed(1)}s of the full track.
+Return valid JSON only, with this shape:
 {
-  "instrumentation": "List each instrument layer with exact ${targetDaw} preset/prefix names, synth/bass patches, drum kit pieces, and per-track EQ/compression settings.",
-  "midiChords": "State Key and BPM, exact chord progression (e.g., Cm9 - Fm7 - Abmaj7 - G7alt), bassline MIDI note sequence with octaves (e.g., C2 - G2 - Bb2 - F2), and lead/melody MIDI note motifs.",
-  "leadVocal": "Step-by-step ${targetDaw} lead vocal effects chain with exact effect prefixes/presets, HPF/EQ frequency cuts and boosts, compressor ratio/threshold/attack/release, saturation/de-esser, and delay/reverb send percentages.",
-  "harmonyPatch": "Multi-layer harmony stack patch: exact interval voicings (+3rd, +5th, octave, low double), stereo L/R panning percentages, formant/EQ carving, and spatial FX chain in ${targetDaw}."
-}`;
+ "overview":"short description of audible style, groove, arrangement and energy",
+ "tempo_bpm":"number or 'uncertain'",
+ "key_estimate":"key or 'uncertain'",
+ "cards":[
+  {"title":"Drums","category":"Rhythm","summary":"what you hear and what to improve","steps":["specific numbered action written as a step","next action"],"stock_tool":"an actual stock tool available in ${daw}","settings":{"parameter":"starting value"}},
+  {"title":"Bass","category":"Low end","summary":"...","steps":["..."],"stock_tool":"...","settings":{"...":"..."}},
+  {"title":"Music and texture","category":"Instruments","summary":"...","steps":["..."],"stock_tool":"...","settings":{"...":"..."}},
+  {"title":"Mix and effects","category":"Mix","summary":"...","steps":["..."],"stock_tool":"...","settings":{"...":"..."}}
+ ]
+}
+Rules: be specific, actionable, and honest. Do not invent sounds that are not audible. Clearly label uncertain tempo/key. Use only built-in/stock tools and effects for the chosen DAW. Give conservative starting settings, not false precision. Avoid generic advice. Do not claim you measured the full track.`;
 
-    const contents = [promptText];
-    if (audioBase64 && audioMimeType) {
-      contents.push({
-        inlineData: {
-          mimeType: audioMimeType,
-          data: audioBase64
-        }
-      });
-    }
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents,
-      config: { responseMimeType: 'application/json' }
-    });
-
-    const parsed = JSON.parse(response.text || '{}');
-    res.json({
-      cards: {
-        instrumentation: parsed.instrumentation || 'No instrumentation details returned.',
-        midiChords: parsed.midiChords || 'No MIDI/chord details returned.',
-        leadVocal: parsed.leadVocal || 'No lead vocal patch returned.',
-        harmonyPatch: parsed.harmonyPatch || 'No harmony patch returned.'
+    const body = {
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inline_data: { mime_type: req.file.mimetype || "audio/wav", data: req.file.buffer.toString("base64") } }
+        ]
+      }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.25,
+        maxOutputTokens: 1800
       }
+    };
+
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
+    const aiResponse = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
     });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    const result = await aiResponse.json();
+    if (!aiResponse.ok) {
+      const message = result?.error?.message || "The AI provider could not process this clip.";
+      return res.status(aiResponse.status).json({ error: message });
+    }
+    const raw = result?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    let blueprint;
+    try {
+      blueprint = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+    } catch {
+      return res.status(502).json({ error: "The AI response was not valid JSON. Please try again." });
+    }
+    res.json({ blueprint });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "The server could not generate the blueprint." });
   }
 });
 
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.listen(PORT, () => {
-  console.log(`Server listening on ${PORT}`);
-});
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`Savage Blueprint Studio running at http://localhost:${port}`));
