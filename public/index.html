@@ -4,15 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Savage Code Blueprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --obsidian: #0b0b0e;
-      --charcoal: #15151b;
-      --panel-dark: #101015;
+      --obsidian: #0a0a0d;
+      --charcoal: #14141a;
+      --surface: #1b1b23;
       --orange: #ff6a00;
-      --orange-bright: #ff8429;
-      --gold-grad: linear-gradient(135deg, #fff4c2 0%, #d4af37 32%, #8e6912 68%, #f8df88 100%);
-      --gold-line: #d4af37;
+      --orange-bright: #ff852e;
+      --gold-grad: linear-gradient(135deg, #fff5c8 0%, #d4af37 35%, #8f6912 70%, #f8e08e 100%);
+      --gold-border: rgba(212, 175, 55, 0.55);
+      --gold-text: #edd58a;
     }
 
     * { box-sizing: border-box; }
@@ -20,80 +24,85 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--obsidian);
       background-color: #faf7f2;
       background-image:
-        radial-gradient(ellipse at 15% 18%, rgba(212, 175, 55, 0.24) 0%, transparent 46%),
-        radial-gradient(ellipse at 85% 24%, rgba(236, 226, 204, 0.92) 0%, transparent 52%),
-        radial-gradient(ellipse at 24% 80%, rgba(212, 175, 55, 0.20) 0%, transparent 48%),
-        radial-gradient(ellipse at 80% 82%, rgba(168, 130, 34, 0.16) 0%, transparent 45%),
-        linear-gradient(125deg, #ffffff 0%, #f5efe3 40%, #fdfbf7 65%, #ede3cf 100%);
-      padding: 26px 16px 44px;
-    }
-
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
+        radial-gradient(ellipse at 14% 14%, rgba(212, 175, 55, 0.25) 0%, transparent 45%),
+        radial-gradient(ellipse at 86% 22%, rgba(235, 224, 200, 0.95) 0%, transparent 52%),
+        radial-gradient(ellipse at 22% 82%, rgba(212, 175, 55, 0.20) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 84%, rgba(168, 130, 34, 0.16) 0%, transparent 45%),
+        linear-gradient(125deg, #ffffff 0%, #f4ede0 40%, #fdfbf7 65%, #ece1cc 100%);
+      padding: 24px 16px 48px;
     }
 
     .hidden { display: none !important; }
 
-    .card-frame {
-      background: linear-gradient(180deg, rgba(22, 22, 29, 0.98) 0%, rgba(11, 11, 15, 0.99) 100%);
-      color: #ffffff;
-      border: 2px solid var(--gold-line);
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow:
-        0 22px 48px rgba(11, 11, 14, 0.26),
-        0 0 0 4px rgba(212, 175, 55, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    .shell {
+      max-width: 960px;
+      margin: 0 auto;
     }
 
-    .gold-badge {
-      display: inline-block;
-      padding: 5px 13px;
-      border-radius: 999px;
-      font-size: 11px;
+    .brand-title {
+      font-family: 'Cinzel', Georgia, serif;
       font-weight: 800;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      color: #161003;
-      background: var(--gold-grad);
-      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.35);
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 29px;
+      letter-spacing: 0.03em;
       background: var(--gold-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    h2 {
-      margin: 0;
-      font-size: 23px;
+    .gold-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #161003;
+      background: var(--gold-grad);
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Separate Sign-In View */
+    .auth-wrap {
+      max-width: 460px;
+      margin: 48px auto 0;
+    }
+
+    .luxury-card {
+      background: linear-gradient(180deg, rgba(22, 22, 29, 0.98) 0%, rgba(10, 10, 14, 0.99) 100%);
       color: #ffffff;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow:
+        0 18px 40px rgba(10, 10, 13, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .auth-wrap h1 {
+      margin: 14px 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
     }
 
     .subtext {
-      color: #c5c5d1;
+      color: #c2c2cf;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
       margin: 6px 0 18px;
     }
 
     label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      color: #ebd38a;
-      margin-bottom: 6px;
+      color: var(--gold-text);
+      margin-bottom: 7px;
     }
 
     input[type="email"],
@@ -101,14 +110,16 @@
     select,
     textarea {
       width: 100%;
-      padding: 12px 14px;
-      margin-bottom: 15px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
       border-radius: 12px;
-      border: 1px solid #353543;
-      background: var(--panel-dark);
+      border: 1px solid #323240;
+      background: #0e0e13;
       color: #ffffff;
+      font-family: inherit;
       font-size: 15px;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     input:focus, select:focus, textarea:focus {
@@ -116,31 +127,19 @@
       box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.2);
     }
 
-    .audio-picker-box {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-      border-radius: 12px;
-      border: 1px dashed rgba(212, 175, 55, 0.55);
-      background: var(--panel-dark);
-    }
-
     .btn-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 6px;
     }
 
     button {
       border: none;
       border-radius: 12px;
       padding: 12px 18px;
+      font-family: inherit;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       transition: transform 0.14s ease, filter 0.2s ease;
     }
@@ -162,35 +161,105 @@
     }
 
     .btn-dark {
-      background: #23232d;
+      background: #23232e;
       color: #ffffff;
-      border: 1px solid #3c3c4a;
+      border: 1px solid #3c3c4c;
     }
 
-    .topbar {
+    /* Separate Top Header Card */
+    .nav-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
       flex-wrap: wrap;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .nav-card h1 {
+      margin: 8px 0 2px;
+      font-size: 24px;
+    }
+
+    .user-chip {
+      font-size: 13px;
+      color: #b7b7c6;
+      margin: 0;
+    }
+
+    /* Separate Input Cards Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .step-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+
+    .card-heading {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .audio-drop {
+      border: 1px dashed rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      padding: 16px;
+      background: #0e0e13;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-line {
+      font-size: 13px;
+      color: #c5c5d3;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Output Section */
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 10px 0 14px;
+      padding: 0 4px;
+    }
+
+    .results-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--obsidian);
+      margin: 0;
     }
 
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 16px 0 6px;
     }
 
     .filter-btn {
       padding: 8px 14px;
       font-size: 12px;
       border-radius: 999px;
-      background: #1b1b23;
-      color: #d7d7e2;
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #181820;
+      color: #e5e5ef;
+      border: 1px solid rgba(212, 175, 55, 0.45);
     }
 
     .filter-btn.active {
@@ -201,25 +270,26 @@
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
     }
 
     .patch-card {
-      background: linear-gradient(160deg, #1d1d25 0%, #121217 100%);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      border-radius: 16px;
-      padding: 18px;
+      background: linear-gradient(165deg, #1b1b24 0%, #0f0f14 100%);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 18px;
+      padding: 20px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
+      box-shadow: 0 14px 30px rgba(10, 10, 13, 0.2);
+      transition: transform 0.16s ease, border-color 0.2s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-height: 190px;
     }
 
     .patch-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       border-color: var(--orange);
     }
 
@@ -227,39 +297,40 @@
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.11em;
       color: var(--orange);
       margin-bottom: 6px;
     }
 
     .patch-title {
-      margin: 0 0 8px;
-      font-size: 17px;
+      margin: 0 0 10px;
+      font-size: 18px;
       color: #ffffff;
     }
 
     .patch-snippet {
       font-size: 13px;
-      color: #b7b7c4;
-      line-height: 1.45;
+      color: #bdbdca;
+      line-height: 1.5;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      margin-bottom: 12px;
+      margin: 0 0 14px;
     }
 
     .patch-cta {
       font-size: 12px;
       font-weight: 700;
-      color: #ebd38a;
+      color: var(--gold-text);
     }
 
+    /* Pop-Up Modal Card */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(8, 8, 12, 0.78);
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -269,17 +340,17 @@
 
     .modal-card {
       width: 100%;
-      max-width: 640px;
+      max-width: 660px;
       max-height: 85vh;
       overflow-y: auto;
       background:
-        radial-gradient(circle at top right, rgba(212, 175, 55, 0.2), transparent 46%),
-        linear-gradient(180deg, #ffffff 0%, #f6f0e3 100%);
+        radial-gradient(circle at top right, rgba(212, 175, 55, 0.22), transparent 46%),
+        linear-gradient(180deg, #ffffff 0%, #f5efe2 100%);
       color: var(--obsidian);
-      border: 2px solid var(--gold-line);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+      border: 2px solid #d4af37;
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
     }
 
     .modal-header {
@@ -287,21 +358,22 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid rgba(142, 105, 18, 0.25);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(143, 105, 18, 0.25);
     }
 
     .modal-title {
       margin: 0;
-      font-size: 20px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 21px;
       color: var(--obsidian);
     }
 
     .modal-body {
       white-space: pre-wrap;
       font-size: 15px;
-      line-height: 1.65;
+      line-height: 1.68;
       color: #1c1c22;
     }
 
@@ -310,117 +382,138 @@
       color: #494338;
       font-weight: 600;
       font-size: 12px;
-      margin-top: 28px;
+      margin-top: 34px;
     }
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
-      .topbar button, .btn-row, .filter-bar, .audio-picker-box, label[for="pickAudioBtn"], .patch-cta, .modal-backdrop { display: none !important; }
-      .card-frame, .patch-card { background: #ffffff !important; color: #000000 !important; border: 1px solid #888 !important; box-shadow: none !important; }
+      .nav-card button, .controls-grid, .filter-bar, .patch-cta, .modal-backdrop { display: none !important; }
+      .luxury-card, .patch-card { background: #ffffff !important; color: #000000 !important; border: 1px solid #888 !important; box-shadow: none !important; }
       .patch-snippet { display: block !important; -webkit-line-clamp: unset !important; color: #000000 !important; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <!-- SEPARATE SIGN-IN / CREATE ACCOUNT VIEW -->
-    <section id="loginView" class="card-frame">
-      <div class="gold-badge">Cinematic Luxury Funk</div>
-      <h1>The Savage Code Blueprint</h1>
-      <p id="loginStatus" class="subtext">Sign in or create an account to open your Blueprint Generator.</p>
-      <label for="emailInput">Email</label>
-      <input id="emailInput" type="email" placeholder="you@example.com" />
-      <label for="passwordInput">Password</label>
-      <input id="passwordInput" type="password" placeholder="At least 6 characters" />
-      <div class="btn-row">
-        <button id="signInBtn" class="btn-orange" type="button">Sign In</button>
-        <button id="signUpBtn" class="btn-gold" type="button">Create Account</button>
+  <main class="shell">
+    <!-- SEPARATE SIGN-IN / CREATE ACCOUNT PAGE -->
+    <section id="loginView" class="auth-wrap">
+      <div class="luxury-card">
+        <div class="gold-pill">Cinematic Luxury Funk</div>
+        <h1 class="brand-title">The Savage Code Blueprint</h1>
+        <p id="loginStatus" class="subtext">Sign in or create an account to access your AI-to-MIDI studio cards.</p>
+        <label for="emailInput">Email Address</label>
+        <input id="emailInput" type="email" placeholder="you@example.com" />
+        <label for="passwordInput">Password</label>
+        <input id="passwordInput" type="password" placeholder="At least 6 characters" />
+        <div class="btn-row">
+          <button id="signInBtn" class="btn-orange" type="button">Sign In</button>
+          <button id="signUpBtn" class="btn-gold" type="button">Create Account</button>
+        </div>
       </div>
     </section>
 
-    <!-- SEPARATE BLUEPRINT GENERATOR VIEW -->
-    <section id="generatorView" class="card-frame hidden">
-      <div class="topbar">
+    <!-- SEPARATE BLUEPRINT GENERATOR PAGE (MULTI-CARD LAYOUT) -->
+    <section id="generatorView" class="hidden">
+      <!-- CARD 1: TOP STUDIO HEADER -->
+      <header class="luxury-card nav-card">
         <div>
-          <div class="gold-badge">The Savage Code Blueprint</div>
-          <h2>Blueprint Generator</h2>
+          <div class="gold-pill">Cinematic Luxury Funk Studio</div>
+          <h1 class="brand-title">The Savage Code Blueprint</h1>
+          <p id="userLabel" class="user-chip"></p>
         </div>
-        <div class="btn-row" style="margin:0;">
+        <div class="btn-row">
           <button id="pdfBtn" class="btn-gold" type="button">Export PDF</button>
           <button id="signOutBtn" class="btn-dark" type="button">Sign Out</button>
         </div>
-      </div>
+      </header>
 
-      <p id="userLabel" class="subtext"></p>
-
-      <label for="pickAudioBtn">Upload Audio Track / Demo (Optional — Compressed Client-Side)</label>
-      <div class="audio-picker-box">
-        <button id="pickAudioBtn" class="btn-gold" type="button">Select Audio Track</button>
-        <button id="clearAudioBtn" class="btn-dark hidden" type="button">Clear</button>
-        <span id="audioStatus" class="subtext" style="margin:0;">No audio track selected.</span>
-        <input id="audioFileInput" type="file" accept="*/*" class="hidden" />
-      </div>
-
-      <label for="dawSelect">Select Target DAW</label>
-      <select id="dawSelect">
-        <option value="BandLab">BandLab</option>
-        <option value="FL Studio">FL Studio</option>
-        <option value="Ableton Live">Ableton Live</option>
-        <option value="Logic Pro">Logic Pro</option>
-      </select>
-
-      <label for="notesInput">Track Vibe, Tempo, Chords & Vocal Direction</label>
-      <textarea id="notesInput" rows="4" placeholder="Describe tempo, mood, bassline, chords, instrumentation, and lead/harmony vocals..."></textarea>
-
-      <div class="btn-row">
-        <button id="generateBtn" class="btn-orange" type="button">Generate Blueprint</button>
-      </div>
-
-      <p id="genStatus" class="subtext" style="margin-top:16px;">Generate to build your filterable pop-up patch cards.</p>
-
-      <div id="filterBar" class="filter-bar hidden">
-        <button class="filter-btn active" data-filter="all" type="button">All Cards</button>
-        <button class="filter-btn" data-filter="instrumentation" type="button">Instrumentation</button>
-        <button class="filter-btn" data-filter="midiChords" type="button">MIDI & Chords</button>
-        <button class="filter-btn" data-filter="leadVocal" type="button">Lead Vocal</button>
-        <button class="filter-btn" data-filter="harmonyPatch" type="button">Harmony Stack</button>
-      </div>
-
-      <div id="cardsGrid" class="cards-grid hidden">
-        <div class="patch-card" data-key="instrumentation" data-title="DAW Instrumentation & Mix">
-          <div>
-            <div class="patch-cat">Instrumentation</div>
-            <h3 class="patch-title">DAW Instruments & Mix</h3>
-            <p id="preview-instrumentation" class="patch-snippet"></p>
+      <!-- SEPARATE STUDIO INPUT CARDS -->
+      <div class="controls-grid">
+        <!-- CARD 2: AUDIO UPLOADER -->
+        <div class="luxury-card">
+          <div class="step-badge">Step 01 • Audio Source</div>
+          <h2 class="card-heading">Upload Track or Demo</h2>
+          <div class="audio-drop">
+            <div class="btn-row">
+              <button id="pickAudioBtn" class="btn-gold" type="button">Select Audio Track</button>
+              <button id="clearAudioBtn" class="btn-dark hidden" type="button">Clear</button>
+            </div>
+            <p id="audioStatus" class="status-line">Optional: pick an MP3, WAV, or M4A file for client-side compression.</p>
+            <input id="audioFileInput" type="file" accept="*/*" class="hidden" />
           </div>
-          <span class="patch-cta">Open Pop-Up Card →</span>
         </div>
 
-        <div class="patch-card" data-key="midiChords" data-title="MIDI Notes & Chord Progression">
-          <div>
-            <div class="patch-cat">MIDI & Chords</div>
-            <h3 class="patch-title">MIDI & Chord Sheet</h3>
-            <p id="preview-midiChords" class="patch-snippet"></p>
+        <!-- CARD 3: TARGET DAW & VIBE -->
+        <div class="luxury-card">
+          <div class="step-badge">Step 02 • DAW & Direction</div>
+          <h2 class="card-heading">Configure Studio Target</h2>
+          <label for="dawSelect">Target DAW</label>
+          <select id="dawSelect">
+            <option value="BandLab">BandLab</option>
+            <option value="FL Studio">FL Studio</option>
+            <option value="Ableton Live">Ableton Live</option>
+            <option value="Logic Pro">Logic Pro</option>
+          </select>
+
+          <label for="notesInput">Track Vibe, Tempo, Chords & Vocals</label>
+          <textarea id="notesInput" rows="3" placeholder="e.g., 96 BPM smooth funk-R&B, warm sub bass, Rhodes chords, airy lead vocal + lush harmonies..."></textarea>
+
+          <div class="btn-row">
+            <button id="generateBtn" class="btn-orange" type="button">Generate Studio Cards</button>
           </div>
-          <span class="patch-cta">Open Pop-Up Card →</span>
+          <p id="genStatus" class="status-line" style="margin-top:12px;">Tap Generate to create your 4 separate pop-up patch cards.</p>
+        </div>
+      </div>
+
+      <!-- SEPARATE OUTPUT PATCH CARDS -->
+      <div id="resultsSection" class="hidden">
+        <div class="results-header">
+          <h2 class="results-title">Studio Patch Cards</h2>
+          <div id="filterBar" class="filter-bar">
+            <button class="filter-btn active" data-filter="all" type="button">All Cards</button>
+            <button class="filter-btn" data-filter="instrumentation" type="button">Instrumentation</button>
+            <button class="filter-btn" data-filter="midiChords" type="button">MIDI & Chords</button>
+            <button class="filter-btn" data-filter="leadVocal" type="button">Lead Vocal</button>
+            <button class="filter-btn" data-filter="harmonyPatch" type="button">Harmony Stack</button>
+          </div>
         </div>
 
-        <div class="patch-card" data-key="leadVocal" data-title="Lead Vocal Chain">
-          <div>
-            <div class="patch-cat">Lead Vocal</div>
-            <h3 class="patch-title">Lead Vocal Patch</h3>
-            <p id="preview-leadVocal" class="patch-snippet"></p>
+        <div id="cardsGrid" class="cards-grid">
+          <div class="patch-card" data-key="instrumentation" data-title="DAW Instrumentation & Mix">
+            <div>
+              <div class="patch-cat">Card 01 • Instrumentation</div>
+              <h3 class="patch-title">DAW Instruments & Mix</h3>
+              <p id="preview-instrumentation" class="patch-snippet"></p>
+            </div>
+            <span class="patch-cta">Open Pop-Up Card →</span>
           </div>
-          <span class="patch-cta">Open Pop-Up Card →</span>
-        </div>
 
-        <div class="patch-card" data-key="harmonyPatch" data-title="Harmony Stack Patch">
-          <div>
-            <div class="patch-cat">Harmony Stack</div>
-            <h3 class="patch-title">Harmony & Backing Patch</h3>
-            <p id="preview-harmonyPatch" class="patch-snippet"></p>
+          <div class="patch-card" data-key="midiChords" data-title="MIDI Notes & Chord Progression">
+            <div>
+              <div class="patch-cat">Card 02 • MIDI & Chords</div>
+              <h3 class="patch-title">MIDI & Chord Sheet</h3>
+              <p id="preview-midiChords" class="patch-snippet"></p>
+            </div>
+            <span class="patch-cta">Open Pop-Up Card →</span>
           </div>
-          <span class="patch-cta">Open Pop-Up Card →</span>
+
+          <div class="patch-card" data-key="leadVocal" data-title="Lead Vocal Chain">
+            <div>
+              <div class="patch-cat">Card 03 • Lead Vocal</div>
+              <h3 class="patch-title">Lead Vocal Patch</h3>
+              <p id="preview-leadVocal" class="patch-snippet"></p>
+            </div>
+            <span class="patch-cta">Open Pop-Up Card →</span>
+          </div>
+
+          <div class="patch-card" data-key="harmonyPatch" data-title="Harmony Stack Patch">
+            <div>
+              <div class="patch-cat">Card 04 • Harmony Stack</div>
+              <h3 class="patch-title">Harmony & Backing Patch</h3>
+              <p id="preview-harmonyPatch" class="patch-snippet"></p>
+            </div>
+            <span class="patch-cta">Open Pop-Up Card →</span>
+          </div>
         </div>
       </div>
     </section>
@@ -458,8 +551,7 @@
     const audioFileInput = document.getElementById('audioFileInput');
     const audioStatus = document.getElementById('audioStatus');
     const genStatus = document.getElementById('genStatus');
-    const filterBar = document.getElementById('filterBar');
-    const cardsGrid = document.getElementById('cardsGrid');
+    const resultsSection = document.getElementById('resultsSection');
     const patchModal = document.getElementById('patchModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalBody = document.getElementById('modalBody');
@@ -537,7 +629,7 @@
       compressedAudio = null;
       audioFileInput.value = '';
       clearAudioBtn.classList.add('hidden');
-      audioStatus.textContent = 'No audio track selected.';
+      audioStatus.textContent = 'Optional: pick an MP3, WAV, or M4A file for client-side compression.';
     };
 
     audioFileInput.onchange = async () => {
@@ -545,7 +637,7 @@
       if (!file) {
         compressedAudio = null;
         clearAudioBtn.classList.add('hidden');
-        audioStatus.textContent = 'No audio track selected.';
+        audioStatus.textContent = 'Optional: pick an MP3, WAV, or M4A file for client-side compression.';
         return;
       }
 
@@ -587,7 +679,7 @@
         auth = getAuth(app);
         onAuthStateChanged(auth, (u) => {
           if (u) showGenerator(u);
-          else showLogin('Sign in or create an account to open your Blueprint Generator.');
+          else showLogin('Sign in or create an account to access your AI-to-MIDI studio cards.');
         });
       } else {
         showLogin('Firebase config missing—check Render environment variables.');
@@ -635,8 +727,7 @@
 
     document.getElementById('generateBtn').onclick = async () => {
       genStatus.textContent = 'Generating studio patch cards...';
-      filterBar.classList.add('hidden');
-      cardsGrid.classList.add('hidden');
+      resultsSection.classList.add('hidden');
       try {
         const payload = {
           daw: dawSelect.value,
@@ -660,9 +751,8 @@
         document.getElementById('preview-midiChords').textContent = currentCards.midiChords || '';
         document.getElementById('preview-leadVocal').textContent = currentCards.leadVocal || '';
         document.getElementById('preview-harmonyPatch').textContent = currentCards.harmonyPatch || '';
-        genStatus.textContent = 'Filter cards or tap any card to view its full pop-up sheet:';
-        filterBar.classList.remove('hidden');
-        cardsGrid.classList.remove('hidden');
+        genStatus.textContent = 'Cards ready—tap any card below to open its full pop-up sheet.';
+        resultsSection.classList.remove('hidden');
       } catch (err) {
         genStatus.textContent = err.message;
       }
