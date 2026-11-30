@@ -98,7 +98,6 @@
 
     input[type="email"],
     input[type="password"],
-    input[type="file"],
     select,
     textarea {
       width: 100%;
@@ -115,6 +114,18 @@
     input:focus, select:focus, textarea:focus {
       border-color: var(--orange);
       box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.2);
+    }
+
+    .audio-picker-box {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      border: 1px dashed rgba(212, 175, 55, 0.55);
+      background: var(--panel-dark);
     }
 
     .btn-row {
@@ -244,7 +255,6 @@
       color: #ebd38a;
     }
 
-    /* Pop-up Modal Card */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -305,7 +315,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
-      .topbar button, .btn-row, .filter-bar, #audioFileInput, label[for="audioFileInput"], #audioStatus, .patch-cta, .modal-backdrop { display: none !important; }
+      .topbar button, .btn-row, .filter-bar, .audio-picker-box, label[for="pickAudioBtn"], .patch-cta, .modal-backdrop { display: none !important; }
       .card-frame, .patch-card { background: #ffffff !important; color: #000000 !important; border: 1px solid #888 !important; box-shadow: none !important; }
       .patch-snippet { display: block !important; -webkit-line-clamp: unset !important; color: #000000 !important; }
     }
@@ -343,9 +353,13 @@
 
       <p id="userLabel" class="subtext"></p>
 
-      <label for="audioFileInput">Upload Audio Track / Demo (Optional — Compressed Client-Side)</label>
-      <input id="audioFileInput" type="file" accept="audio/*" />
-      <p id="audioStatus" class="subtext" style="margin-top:-8px;">No audio track selected.</p>
+      <label for="pickAudioBtn">Upload Audio Track / Demo (Optional — Compressed Client-Side)</label>
+      <div class="audio-picker-box">
+        <button id="pickAudioBtn" class="btn-gold" type="button">Select Audio Track</button>
+        <button id="clearAudioBtn" class="btn-dark hidden" type="button">Clear</button>
+        <span id="audioStatus" class="subtext" style="margin:0;">No audio track selected.</span>
+        <input id="audioFileInput" type="file" accept="*/*" class="hidden" />
+      </div>
 
       <label for="dawSelect">Select Target DAW</label>
       <select id="dawSelect">
@@ -439,6 +453,8 @@
     const generatorView = document.getElementById('generatorView');
     const loginStatus = document.getElementById('loginStatus');
     const userLabel = document.getElementById('userLabel');
+    const pickAudioBtn = document.getElementById('pickAudioBtn');
+    const clearAudioBtn = document.getElementById('clearAudioBtn');
     const audioFileInput = document.getElementById('audioFileInput');
     const audioStatus = document.getElementById('audioStatus');
     const genStatus = document.getElementById('genStatus');
@@ -447,6 +463,8 @@
     const patchModal = document.getElementById('patchModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalBody = document.getElementById('modalBody');
+
+    const AUDIO_EXT_RE = /\.(mp3|wav|m4a|aac|ogg|oga|flac|aif|aiff|caf|mp4|webm)$/i;
 
     let auth = null;
     let currentCards = {};
@@ -510,13 +528,36 @@
       return btoa(binary);
     }
 
+    pickAudioBtn.onclick = () => {
+      audioFileInput.value = '';
+      audioFileInput.click();
+    };
+
+    clearAudioBtn.onclick = () => {
+      compressedAudio = null;
+      audioFileInput.value = '';
+      clearAudioBtn.classList.add('hidden');
+      audioStatus.textContent = 'No audio track selected.';
+    };
+
     audioFileInput.onchange = async () => {
       const file = audioFileInput.files && audioFileInput.files[0];
       if (!file) {
         compressedAudio = null;
+        clearAudioBtn.classList.add('hidden');
         audioStatus.textContent = 'No audio track selected.';
         return;
       }
+
+      const looksLikeAudio = (file.type && file.type.startsWith('audio/')) || AUDIO_EXT_RE.test(file.name);
+      if (!looksLikeAudio) {
+        compressedAudio = null;
+        clearAudioBtn.classList.remove('hidden');
+        audioStatus.textContent = `"${file.name}" is not a recognized audio file—pick an MP3, WAV, M4A, or AAC track.`;
+        return;
+      }
+
+      clearAudioBtn.classList.remove('hidden');
       audioStatus.textContent = `Compressing "${file.name}"...`;
       try {
         const arrBuf = await file.arrayBuffer();
@@ -531,10 +572,10 @@
           base64: arrayBufferToBase64(wavBuf)
         };
         const kb = Math.round(wavBuf.byteLength / 1024);
-        audioStatus.textContent = `Ready: ${file.name} (compressed to ${kb} KB WAV)`;
+        audioStatus.textContent = `Ready: ${file.name} (${kb} KB WAV)`;
       } catch (err) {
         compressedAudio = null;
-        audioStatus.textContent = `Could not compress audio (${err.message}); text notes will still be used.`;
+        audioStatus.textContent = `Could not compress "${file.name}" (${err.message}); text notes will still be used.`;
       }
     };
 
