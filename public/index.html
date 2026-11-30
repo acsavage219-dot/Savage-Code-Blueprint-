@@ -5,45 +5,538 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Savage Code Blueprint</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #0d0d0f; color: #f5f5f7; margin: 0; padding: 20px; }
-    .card { max-width: 720px; margin: 0 auto 18px; background: #18181c; border: 1px solid #2d2d35; border-radius: 12px; padding: 18px; }
-    button { background: #ff6a00; color: #000; font-weight: 700; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer; margin-right: 8px; margin-bottom: 8px; }
-    input, select, textarea { width: 100%; box-sizing: border-box; margin: 8px 0 12px; padding: 10px; border-radius: 8px; border: 1px solid #3a3a44; background: #101014; color: #fff; }
-    pre { white-space: pre-wrap; background: #101014; padding: 12px; border-radius: 8px; border: 1px solid #2d2d35; }
-    footer { text-align: center; color: #9a9aa6; font-size: 13px; margin-top: 24px; }
+    :root {
+      --obsidian: #0b0b0e;
+      --charcoal: #15151b;
+      --panel-dark: #101015;
+      --orange: #ff6a00;
+      --orange-bright: #ff8429;
+      --gold-grad: linear-gradient(135deg, #fff4c2 0%, #d4af37 32%, #8e6912 68%, #f8df88 100%);
+      --gold-line: #d4af37;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--obsidian);
+      background-color: #faf7f2;
+      background-image:
+        radial-gradient(ellipse at 15% 18%, rgba(212, 175, 55, 0.24) 0%, transparent 46%),
+        radial-gradient(ellipse at 85% 24%, rgba(236, 226, 204, 0.92) 0%, transparent 52%),
+        radial-gradient(ellipse at 24% 80%, rgba(212, 175, 55, 0.20) 0%, transparent 48%),
+        radial-gradient(ellipse at 80% 82%, rgba(168, 130, 34, 0.16) 0%, transparent 45%),
+        linear-gradient(125deg, #ffffff 0%, #f5efe3 40%, #fdfbf7 65%, #ede3cf 100%);
+      padding: 26px 16px 44px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .hidden { display: none !important; }
+
+    .card-frame {
+      background: linear-gradient(180deg, rgba(22, 22, 29, 0.98) 0%, rgba(11, 11, 15, 0.99) 100%);
+      color: #ffffff;
+      border: 2px solid var(--gold-line);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow:
+        0 22px 48px rgba(11, 11, 14, 0.26),
+        0 0 0 4px rgba(212, 175, 55, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .gold-badge {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #161003;
+      background: var(--gold-grad);
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.35);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 29px;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 23px;
+      color: #ffffff;
+    }
+
+    .subtext {
+      color: #c5c5d1;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 6px 0 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ebd38a;
+      margin-bottom: 6px;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      border: 1px solid #353543;
+      background: var(--panel-dark);
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.2);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.2s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #0b0b0e;
+      box-shadow: 0 6px 18px rgba(255, 106, 0, 0.3);
+    }
+
+    .btn-orange:hover { background: var(--orange-bright); }
+
+    .btn-gold {
+      background: var(--gold-grad);
+      color: #161003;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.28);
+    }
+
+    .btn-dark {
+      background: #23232d;
+      color: #ffffff;
+      border: 1px solid #3c3c4a;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 6px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #1b1b23;
+      color: #d7d7e2;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .filter-btn.active {
+      background: var(--gold-grad);
+      color: #161003;
+      border-color: transparent;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .patch-card {
+      background: linear-gradient(160deg, #1d1d25 0%, #121217 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .patch-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--orange);
+    }
+
+    .patch-cat {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+
+    .patch-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: #ffffff;
+    }
+
+    .patch-snippet {
+      font-size: 13px;
+      color: #b7b7c4;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .patch-cta {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ebd38a;
+    }
+
+    /* Pop-up Modal Card */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 12, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at top right, rgba(212, 175, 55, 0.2), transparent 46%),
+        linear-gradient(180deg, #ffffff 0%, #f6f0e3 100%);
+      color: var(--obsidian);
+      border: 2px solid var(--gold-line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(142, 105, 18, 0.25);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 20px;
+      color: var(--obsidian);
+    }
+
+    .modal-body {
+      white-space: pre-wrap;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #1c1c22;
+    }
+
+    footer {
+      text-align: center;
+      color: #494338;
+      font-weight: 600;
+      font-size: 12px;
+      margin-top: 28px;
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+      .topbar button, .btn-row, .filter-bar, #audioFileInput, label[for="audioFileInput"], #audioStatus, .patch-cta, .modal-backdrop { display: none !important; }
+      .card-frame, .patch-card { background: #ffffff !important; color: #000000 !important; border: 1px solid #888 !important; box-shadow: none !important; }
+      .patch-snippet { display: block !important; -webkit-line-clamp: unset !important; color: #000000 !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>The Savage Code Blueprint</h1>
-    <p id="statusText">Loading...</p>
-    <input id="emailInput" type="email" placeholder="Email" />
-    <input id="passwordInput" type="password" placeholder="Password (6+ chars)" />
-    <button id="signInBtn" type="button">Sign In</button>
-    <button id="signUpBtn" type="button">Create Account</button>
+  <main class="container">
+    <!-- SEPARATE SIGN-IN / CREATE ACCOUNT VIEW -->
+    <section id="loginView" class="card-frame">
+      <div class="gold-badge">Cinematic Luxury Funk</div>
+      <h1>The Savage Code Blueprint</h1>
+      <p id="loginStatus" class="subtext">Sign in or create an account to open your Blueprint Generator.</p>
+      <label for="emailInput">Email</label>
+      <input id="emailInput" type="email" placeholder="you@example.com" />
+      <label for="passwordInput">Password</label>
+      <input id="passwordInput" type="password" placeholder="At least 6 characters" />
+      <div class="btn-row">
+        <button id="signInBtn" class="btn-orange" type="button">Sign In</button>
+        <button id="signUpBtn" class="btn-gold" type="button">Create Account</button>
+      </div>
+    </section>
+
+    <!-- SEPARATE BLUEPRINT GENERATOR VIEW -->
+    <section id="generatorView" class="card-frame hidden">
+      <div class="topbar">
+        <div>
+          <div class="gold-badge">The Savage Code Blueprint</div>
+          <h2>Blueprint Generator</h2>
+        </div>
+        <div class="btn-row" style="margin:0;">
+          <button id="pdfBtn" class="btn-gold" type="button">Export PDF</button>
+          <button id="signOutBtn" class="btn-dark" type="button">Sign Out</button>
+        </div>
+      </div>
+
+      <p id="userLabel" class="subtext"></p>
+
+      <label for="audioFileInput">Upload Audio Track / Demo (Optional — Compressed Client-Side)</label>
+      <input id="audioFileInput" type="file" accept="audio/*" />
+      <p id="audioStatus" class="subtext" style="margin-top:-8px;">No audio track selected.</p>
+
+      <label for="dawSelect">Select Target DAW</label>
+      <select id="dawSelect">
+        <option value="BandLab">BandLab</option>
+        <option value="FL Studio">FL Studio</option>
+        <option value="Ableton Live">Ableton Live</option>
+        <option value="Logic Pro">Logic Pro</option>
+      </select>
+
+      <label for="notesInput">Track Vibe, Tempo, Chords & Vocal Direction</label>
+      <textarea id="notesInput" rows="4" placeholder="Describe tempo, mood, bassline, chords, instrumentation, and lead/harmony vocals..."></textarea>
+
+      <div class="btn-row">
+        <button id="generateBtn" class="btn-orange" type="button">Generate Blueprint</button>
+      </div>
+
+      <p id="genStatus" class="subtext" style="margin-top:16px;">Generate to build your filterable pop-up patch cards.</p>
+
+      <div id="filterBar" class="filter-bar hidden">
+        <button class="filter-btn active" data-filter="all" type="button">All Cards</button>
+        <button class="filter-btn" data-filter="instrumentation" type="button">Instrumentation</button>
+        <button class="filter-btn" data-filter="midiChords" type="button">MIDI & Chords</button>
+        <button class="filter-btn" data-filter="leadVocal" type="button">Lead Vocal</button>
+        <button class="filter-btn" data-filter="harmonyPatch" type="button">Harmony Stack</button>
+      </div>
+
+      <div id="cardsGrid" class="cards-grid hidden">
+        <div class="patch-card" data-key="instrumentation" data-title="DAW Instrumentation & Mix">
+          <div>
+            <div class="patch-cat">Instrumentation</div>
+            <h3 class="patch-title">DAW Instruments & Mix</h3>
+            <p id="preview-instrumentation" class="patch-snippet"></p>
+          </div>
+          <span class="patch-cta">Open Pop-Up Card →</span>
+        </div>
+
+        <div class="patch-card" data-key="midiChords" data-title="MIDI Notes & Chord Progression">
+          <div>
+            <div class="patch-cat">MIDI & Chords</div>
+            <h3 class="patch-title">MIDI & Chord Sheet</h3>
+            <p id="preview-midiChords" class="patch-snippet"></p>
+          </div>
+          <span class="patch-cta">Open Pop-Up Card →</span>
+        </div>
+
+        <div class="patch-card" data-key="leadVocal" data-title="Lead Vocal Chain">
+          <div>
+            <div class="patch-cat">Lead Vocal</div>
+            <h3 class="patch-title">Lead Vocal Patch</h3>
+            <p id="preview-leadVocal" class="patch-snippet"></p>
+          </div>
+          <span class="patch-cta">Open Pop-Up Card →</span>
+        </div>
+
+        <div class="patch-card" data-key="harmonyPatch" data-title="Harmony Stack Patch">
+          <div>
+            <div class="patch-cat">Harmony Stack</div>
+            <h3 class="patch-title">Harmony & Backing Patch</h3>
+            <p id="preview-harmonyPatch" class="patch-snippet"></p>
+          </div>
+          <span class="patch-cta">Open Pop-Up Card →</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>© 2026 Fanatic Fashions LLC. All rights reserved.</footer>
+  </main>
+
+  <!-- POP-UP MODAL CARD -->
+  <div id="patchModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">Patch Details</h3>
+        <button id="closeModalBtn" class="btn-dark" type="button">Close ✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
   </div>
-  <div class="card">
-    <h2>Blueprint Generator</h2>
-    <label for="dawSelect">Target DAW</label>
-    <select id="dawSelect">
-      <option value="BandLab">BandLab</option>
-      <option value="FL Studio">FL Studio</option>
-      <option value="Ableton Live">Ableton Live</option>
-      <option value="Logic Pro">Logic Pro</option>
-    </select>
-    <label for="notesInput">Track / Vibe / Vocal Notes</label>
-    <textarea id="notesInput" rows="4" placeholder="Tempo, mood, bass, chords, vocals..."></textarea>
-    <button id="generateBtn" type="button">Generate Blueprint</button>
-    <pre id="outputBox">Output appears here.</pre>
-  </div>
-  <footer>© 2026 Fanatic Fashions LLC. All rights reserved.</footer>
+
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
 
-    const statusText = document.getElementById('statusText');
-    const outputBox = document.getElementById('outputBox');
+    const loginView = document.getElementById('loginView');
+    const generatorView = document.getElementById('generatorView');
+    const loginStatus = document.getElementById('loginStatus');
+    const userLabel = document.getElementById('userLabel');
+    const audioFileInput = document.getElementById('audioFileInput');
+    const audioStatus = document.getElementById('audioStatus');
+    const genStatus = document.getElementById('genStatus');
+    const filterBar = document.getElementById('filterBar');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const patchModal = document.getElementById('patchModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
     let auth = null;
+    let currentCards = {};
+    let compressedAudio = null;
+
+    function showGenerator(user) {
+      loginView.classList.add('hidden');
+      generatorView.classList.remove('hidden');
+      userLabel.textContent = `Signed in as ${user.email}`;
+    }
+
+    function showLogin(msg) {
+      generatorView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      if (msg) loginStatus.textContent = msg;
+    }
+
+    function encodeWavMono16k(audioBuffer) {
+      const targetRate = 16000;
+      const mono = new Float32Array(audioBuffer.length);
+      const numChannels = audioBuffer.numberOfChannels;
+      for (let ch = 0; ch < numChannels; ch++) {
+        const data = audioBuffer.getChannelData(ch);
+        for (let i = 0; i < data.length; i++) mono[i] += data[i] / numChannels;
+      }
+      const ratio = audioBuffer.sampleRate / targetRate;
+      const outLen = Math.max(1, Math.floor(mono.length / ratio));
+      const resampled = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        resampled[i] = mono[Math.min(mono.length - 1, Math.floor(i * ratio))];
+      }
+      const buffer = new ArrayBuffer(44 + resampled.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + resampled.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, resampled.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < resampled.length; i++) {
+        const s = Math.max(-1, Math.min(1, resampled[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return buffer;
+    }
+
+    function arrayBufferToBase64(buf) {
+      let binary = '';
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    audioFileInput.onchange = async () => {
+      const file = audioFileInput.files && audioFileInput.files[0];
+      if (!file) {
+        compressedAudio = null;
+        audioStatus.textContent = 'No audio track selected.';
+        return;
+      }
+      audioStatus.textContent = `Compressing "${file.name}"...`;
+      try {
+        const arrBuf = await file.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const decoded = await ctx.decodeAudioData(arrBuf);
+        const wavBuf = encodeWavMono16k(decoded);
+        await ctx.close();
+        compressedAudio = {
+          fileName: file.name,
+          mimeType: 'audio/wav',
+          base64: arrayBufferToBase64(wavBuf)
+        };
+        const kb = Math.round(wavBuf.byteLength / 1024);
+        audioStatus.textContent = `Ready: ${file.name} (compressed to ${kb} KB WAV)`;
+      } catch (err) {
+        compressedAudio = null;
+        audioStatus.textContent = `Could not compress audio (${err.message}); text notes will still be used.`;
+      }
+    };
 
     async function init() {
       const res = await fetch('/api/config');
@@ -52,25 +545,104 @@
         const app = initializeApp(cfg.firebase);
         auth = getAuth(app);
         onAuthStateChanged(auth, (u) => {
-          statusText.textContent = u ? `Signed in as ${u.email}` : 'Signed out';
+          if (u) showGenerator(u);
+          else showLogin('Sign in or create an account to open your Blueprint Generator.');
         });
       } else {
-        statusText.textContent = 'Ready';
+        showLogin('Firebase config missing—check Render environment variables.');
       }
     }
 
-    document.getElementById('signInBtn').onclick = () => auth && signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
-    document.getElementById('signUpBtn').onclick = () => auth && createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+    document.getElementById('signInBtn').onclick = async () => {
+      if (!auth) return;
+      try {
+        await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+      } catch (err) {
+        loginStatus.textContent = err.message;
+      }
+    };
+
+    document.getElementById('signUpBtn').onclick = async () => {
+      if (!auth) return;
+      try {
+        await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+      } catch (err) {
+        loginStatus.textContent = err.message;
+      }
+    };
+
+    document.getElementById('signOutBtn').onclick = async () => {
+      if (!auth) return;
+      await signOut(auth);
+    };
+
+    document.getElementById('pdfBtn').onclick = () => {
+      window.print();
+    };
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.patch-card').forEach((card) => {
+          const match = filter === 'all' || card.getAttribute('data-key') === filter;
+          card.classList.toggle('hidden', !match);
+        });
+      };
+    });
 
     document.getElementById('generateBtn').onclick = async () => {
-      outputBox.textContent = 'Generating...';
-      const r = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ daw: dawSelect.value, trackNotes: notesInput.value })
-      });
-      const d = await r.json();
-      outputBox.textContent = d.blueprint || d.error || 'No output';
+      genStatus.textContent = 'Generating studio patch cards...';
+      filterBar.classList.add('hidden');
+      cardsGrid.classList.add('hidden');
+      try {
+        const payload = {
+          daw: dawSelect.value,
+          trackNotes: notesInput.value,
+          audioFileName: compressedAudio ? compressedAudio.fileName : '',
+          audioMimeType: compressedAudio ? compressedAudio.mimeType : '',
+          audioBase64: compressedAudio ? compressedAudio.base64 : ''
+        };
+        const r = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (d.error) {
+          genStatus.textContent = d.error;
+          return;
+        }
+        currentCards = d.cards || {};
+        document.getElementById('preview-instrumentation').textContent = currentCards.instrumentation || '';
+        document.getElementById('preview-midiChords').textContent = currentCards.midiChords || '';
+        document.getElementById('preview-leadVocal').textContent = currentCards.leadVocal || '';
+        document.getElementById('preview-harmonyPatch').textContent = currentCards.harmonyPatch || '';
+        genStatus.textContent = 'Filter cards or tap any card to view its full pop-up sheet:';
+        filterBar.classList.remove('hidden');
+        cardsGrid.classList.remove('hidden');
+      } catch (err) {
+        genStatus.textContent = err.message;
+      }
+    };
+
+    document.querySelectorAll('.patch-card').forEach((card) => {
+      card.onclick = () => {
+        const key = card.getAttribute('data-key');
+        const title = card.getAttribute('data-title');
+        modalTitle.textContent = title;
+        modalBody.textContent = currentCards[key] || 'No patch details available.';
+        patchModal.classList.remove('hidden');
+      };
+    });
+
+    document.getElementById('closeModalBtn').onclick = () => {
+      patchModal.classList.add('hidden');
+    };
+
+    patchModal.onclick = (e) => {
+      if (e.target === patchModal) patchModal.classList.add('hidden');
     };
 
     init();
