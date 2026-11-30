@@ -27,17 +27,48 @@ app.post('/api/analyze', async (req, res) => {
     if (!ai) {
       return res.status(500).json({ error: 'GEMINI_API_KEY is not configured.' });
     }
-    const { trackNotes, daw } = req.body || {};
-    const prompt = `You are The Savage Code Blueprint engine. Target DAW: ${daw || 'BandLab'}.
-Output structured DAW instrumentation settings, MIDI / chord ideas, and lead + harmony vocal patch cards for:
-${trackNotes || 'Cinematic luxury funk groove with warm analog bass and layered vocal harmonies.'}`;
+
+    const { trackNotes, daw, audioBase64, audioMimeType, audioFileName } = req.body || {};
+    const targetDaw = daw || 'BandLab';
+    const notes = trackNotes || 'Cinematic luxury funk groove with warm analog bass and layered vocal harmonies.';
+
+    const promptText = `You are The Savage Code Blueprint studio engine. Target DAW: ${targetDaw}.
+Track / Vibe / Vocal Notes: "${notes}"
+${audioFileName ? `Uploaded / compressed audio file: ${audioFileName}` : 'No audio file uploaded; generate from notes.'}
+
+Return ONLY valid JSON with these exact four string keys (no markdown fences):
+{
+  "instrumentation": "Detailed ${targetDaw} instrument patches, synth/bass presets, drum groove, and EQ/compression settings.",
+  "midiChords": "Key, BPM, chord progression, MIDI note ideas, bassline pattern, and groove feel.",
+  "leadVocal": "Lead vocal chain in ${targetDaw} (mic/preamp character, EQ cuts/boosts, compression settings, saturation, and delay/reverb sends).",
+  "harmonyPatch": "Background & harmony vocal stack arrangement (voicing intervals, stereo panning, formant/EQ separation, and spatial FX)."
+}`;
+
+    const contents = [promptText];
+    if (audioBase64 && audioMimeType) {
+      contents.push({
+        inlineData: {
+          mimeType: audioMimeType,
+          data: audioBase64
+        }
+      });
+    }
 
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
-      contents: prompt
+      contents,
+      config: { responseMimeType: 'application/json' }
     });
 
-    res.json({ blueprint: response.text || '' });
+    const parsed = JSON.parse(response.text || '{}');
+    res.json({
+      cards: {
+        instrumentation: parsed.instrumentation || 'No instrumentation details returned.',
+        midiChords: parsed.midiChords || 'No MIDI/chord details returned.',
+        leadVocal: parsed.leadVocal || 'No lead vocal patch returned.',
+        harmonyPatch: parsed.harmonyPatch || 'No harmony patch returned.'
+      }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
