@@ -17,14 +17,21 @@ app.post("/api/blueprint", upload.single("audio"), async (req, res) => {
       return res.status(500).json({ error: "The server is missing GEMINI_API_KEY." });
     }
     if (!req.file) return res.status(400).json({ error: "No selected audio clip was received." });
+const daw = String(req.body.daw || "BandLab").slice(0, 40);
 
-    const daw = String(req.body.daw || "BandLab").slice(0, 40);
     const clipStart = Number(req.body.clipStart || 0);
-    const clipEnd = Number(req.body.clipEnd || 0);
-    if (!Number.isFinite(clipStart) || !Number.isFinite(clipEnd) || clipEnd <= clipStart || clipEnd - clipStart > 15.1) {
-      return res.status(400).json({ error: "The selected clip must be 15 seconds or shorter." });const prompt = `
-You are an expert music producer, audio analyst, and DAW-specific production instructor.
 
+    const clipEnd = Number(req.body.clipEnd || 0);
+
+    if (!Number.isFinite(clipStart) || !Number.isFinite(clipEnd) || clipEnd <= clipStart || clipEnd - clipStart > 15.1) {
+
+      return res.status(400).json({ error: "The selected clip must be 15 seconds or shorter." });
+
+    }
+
+    const prompt = `
+
+You are an expert music producer, audio analyst, and DAW-specific production instructor.
 Your job is to analyze ONLY the supplied audio clip and create a detailed, practical production blueprint that helps the user understand, recreate, improve, and produce the sounds they hear inside ${daw}.
 
 The clip is from ${clipStart.toFixed(1)}s to ${clipEnd.toFixed(1)}s of the full track.
