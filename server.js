@@ -30,18 +30,20 @@ app.post('/api/analyze', async (req, res) => {
 
     const { trackNotes, daw, audioBase64, audioMimeType, audioFileName } = req.body || {};
     const targetDaw = daw || 'BandLab';
-    const notes = trackNotes || 'Cinematic luxury funk groove with warm analog bass and layered vocal harmonies.';
+    const notes = trackNotes || 'Cinematic luxury funk groove with warm analog bass, crisp drums, and layered vocals.';
 
-    const promptText = `You are The Savage Code Blueprint studio engine. Target DAW: ${targetDaw}.
-Track / Vibe / Vocal Notes: "${notes}"
-${audioFileName ? `Uploaded / compressed audio file: ${audioFileName}` : 'No audio file uploaded; generate from notes.'}
+    const promptText = `You are The Savage Code Blueprint AI-to-MIDI and DAW remake engine.
+Target DAW: ${targetDaw}
+User Track Notes: "${notes}"
+${audioFileName ? `Audio File: ${audioFileName}` : 'No audio uploaded; analyze from notes.'}
 
+Analyze the audio and notes to generate an actionable ${targetDaw} remake blueprint.
 Return ONLY valid JSON with these exact four string keys (no markdown fences):
 {
-  "instrumentation": "Detailed ${targetDaw} instrument patches, synth/bass presets, drum groove, and EQ/compression settings.",
-  "midiChords": "Key, BPM, chord progression, MIDI note ideas, bassline pattern, and groove feel.",
-  "leadVocal": "Lead vocal chain in ${targetDaw} (mic/preamp character, EQ cuts/boosts, compression settings, saturation, and delay/reverb sends).",
-  "harmonyPatch": "Background & harmony vocal stack arrangement (voicing intervals, stereo panning, formant/EQ separation, and spatial FX)."
+  "instrumentation": "List each instrument layer with exact ${targetDaw} preset/prefix names, synth/bass patches, drum kit pieces, and per-track EQ/compression settings.",
+  "midiChords": "State Key and BPM, exact chord progression (e.g., Cm9 - Fm7 - Abmaj7 - G7alt), bassline MIDI note sequence with octaves (e.g., C2 - G2 - Bb2 - F2), and lead/melody MIDI note motifs.",
+  "leadVocal": "Step-by-step ${targetDaw} lead vocal effects chain with exact effect prefixes/presets, HPF/EQ frequency cuts and boosts, compressor ratio/threshold/attack/release, saturation/de-esser, and delay/reverb send percentages.",
+  "harmonyPatch": "Multi-layer harmony stack patch: exact interval voicings (+3rd, +5th, octave, low double), stereo L/R panning percentages, formant/EQ carving, and spatial FX chain in ${targetDaw}."
 }`;
 
     const contents = [promptText];
@@ -55,7 +57,7 @@ Return ONLY valid JSON with these exact four string keys (no markdown fences):
     }
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-4-hydrogen',
       contents,
       config: { responseMimeType: 'application/json' }
     });
