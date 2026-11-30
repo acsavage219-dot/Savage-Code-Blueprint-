@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Savage Code Blueprint</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0d0d0f; color: #f5f5f7; margin: 0; padding: 20px; }
+    .card { max-width: 720px; margin: 0 auto 18px; background: #18181c; border: 1px solid #2d2d35; border-radius: 12px; padding: 18px; }
+    button { background: #ff6a00; color: #000; font-weight: 700; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer; margin-right: 8px; margin-bottom: 8px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; margin: 8px 0 12px; padding: 10px; border-radius: 8px; border: 1px solid #3a3a44; background: #101014; color: #fff; }
+    pre { white-space: pre-wrap; background: #101014; padding: 12px; border-radius: 8px; border: 1px solid #2d2d35; }
+    footer { text-align: center; color: #9a9aa6; font-size: 13px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>The Savage Code Blueprint</h1>
+    <p id="statusText">Loading...</p>
+    <input id="emailInput" type="email" placeholder="Email" />
+    <input id="passwordInput" type="password" placeholder="Password (6+ chars)" />
+    <button id="signInBtn" type="button">Sign In</button>
+    <button id="signUpBtn" type="button">Create Account</button>
+  </div>
+  <div class="card">
+    <h2>Blueprint Generator</h2>
+    <label for="dawSelect">Target DAW</label>
+    <select id="dawSelect">
+      <option value="BandLab">BandLab</option>
+      <option value="FL Studio">FL Studio</option>
+      <option value="Ableton Live">Ableton Live</option>
+      <option value="Logic Pro">Logic Pro</option>
+    </select>
+    <label for="notesInput">Track / Vibe / Vocal Notes</label>
+    <textarea id="notesInput" rows="4" placeholder="Tempo, mood, bass, chords, vocals..."></textarea>
+    <button id="generateBtn" type="button">Generate Blueprint</button>
+    <pre id="outputBox">Output appears here.</pre>
+  </div>
+  <footer>© 2026 Fanatic Fashions LLC. All rights reserved.</footer>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+
+    const statusText = document.getElementById('statusText');
+    const outputBox = document.getElementById('outputBox');
+    let auth = null;
+
+    async function init() {
+      const res = await fetch('/api/config');
+      const cfg = await res.json();
+      if (cfg.firebase && cfg.firebase.apiKey) {
+        const app = initializeApp(cfg.firebase);
+        auth = getAuth(app);
+        onAuthStateChanged(auth, (u) => {
+          statusText.textContent = u ? `Signed in as ${u.email}` : 'Signed out';
+        });
+      } else {
+        statusText.textContent = 'Ready';
+      }
+    }
+
+    document.getElementById('signInBtn').onclick = () => auth && signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+    document.getElementById('signUpBtn').onclick = () => auth && createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+
+    document.getElementById('generateBtn').onclick = async () => {
+      outputBox.textContent = 'Generating...';
+      const r = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ daw: dawSelect.value, trackNotes: notesInput.value })
+      });
+      const d = await r.json();
+      outputBox.textContent = d.blueprint || d.error || 'No output';
+    };
+
+    init();
+  </script>
+</body>
+</html>
