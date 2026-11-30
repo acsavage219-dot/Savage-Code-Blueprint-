@@ -1,782 +1,1459 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Savage Code Blueprint</title>
+  <title>The Savage Code Blueprint — Studio Workstation</title>
+
+  <!-- Google Fonts: Cinzel / Playfair Display, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0A0A0C',
+            studio: '#121216',
+            panel: '#18181D',
+            panelHover: '#1F1F26',
+            borderSubtle: '#27272F',
+            savageOrange: '#FF5500',
+            savageAmber: '#FF7A00',
+            savageGold: '#D4AF37',
+            savageGoldLight: '#F3D06B',
+          },
+          boxShadow: {
+            'orange-glow': '0 0 24px -4px rgba(255, 85, 0, 0.38)',
+            'gold-glow': '0 0 20px -4px rgba(212, 175, 55, 0.25)',
+            'studio-card': '0 16px 36px -12px rgba(0, 0, 0, 0.75)',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --obsidian: #0a0a0d;
-      --charcoal: #14141a;
-      --surface: #1b1b23;
-      --orange: #ff6a00;
-      --orange-bright: #ff852e;
-      --gold-grad: linear-gradient(135deg, #fff5c8 0%, #d4af37 35%, #8f6912 70%, #f8e08e 100%);
-      --gold-border: rgba(212, 175, 55, 0.55);
-      --gold-text: #edd58a;
-    }
-
-    * { box-sizing: border-box; }
-
+    /* Base Studio Styling & Custom Scrollbars */
     body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--obsidian);
-      background-color: #faf7f2;
+      background-color: #0A0A0C;
+      color: #F8F9FA;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       background-image:
-        radial-gradient(ellipse at 14% 14%, rgba(212, 175, 55, 0.25) 0%, transparent 45%),
-        radial-gradient(ellipse at 86% 22%, rgba(235, 224, 200, 0.95) 0%, transparent 52%),
-        radial-gradient(ellipse at 22% 82%, rgba(212, 175, 55, 0.20) 0%, transparent 48%),
-        radial-gradient(ellipse at 82% 84%, rgba(168, 130, 34, 0.16) 0%, transparent 45%),
-        linear-gradient(125deg, #ffffff 0%, #f4ede0 40%, #fdfbf7 65%, #ece1cc 100%);
-      padding: 24px 16px 48px;
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.05) 0%, transparent 38%),
+        radial-gradient(circle at 85% 8%, rgba(255, 85, 0, 0.06) 0%, transparent 40%);
+      -webkit-font-smoothing: antialiased;
     }
 
-    .hidden { display: none !important; }
-
-    .shell {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    .brand-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      background: var(--gold-grad);
+    /* Metallic Gold Text Effect */
+    .text-metallic-gold {
+      background: linear-gradient(135deg, #F3D06B 0%, #D4AF37 45%, #AA8220 75%, #F6E092 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 18px rgba(212, 175, 55, 0.18);
     }
 
-    .gold-pill {
-      display: inline-block;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #161003;
-      background: var(--gold-grad);
-      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.35);
+    .border-gold-subtle {
+      border-color: rgba(212, 175, 55, 0.35);
     }
 
-    /* Separate Sign-In View */
-    .auth-wrap {
-      max-width: 460px;
-      margin: 48px auto 0;
-    }
-
-    .luxury-card {
-      background: linear-gradient(180deg, rgba(22, 22, 29, 0.98) 0%, rgba(10, 10, 14, 0.99) 100%);
-      color: #ffffff;
-      border: 1.5px solid var(--gold-border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow:
-        0 18px 40px rgba(10, 10, 13, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-
-    .auth-wrap h1 {
-      margin: 14px 0 8px;
-      font-size: 28px;
-      line-height: 1.2;
-    }
-
-    .subtext {
-      color: #c2c2cf;
-      font-size: 14px;
-      line-height: 1.55;
-      margin: 6px 0 18px;
-    }
-
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--gold-text);
-      margin-bottom: 7px;
-    }
-
-    input[type="email"],
-    input[type="password"],
-    select,
-    textarea {
+    /* Custom Precision Studio Range Sliders */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
-      padding: 13px 15px;
-      margin-bottom: 16px;
-      border-radius: 12px;
-      border: 1px solid #323240;
-      background: #0e0e13;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 15px;
+      height: 6px;
+      background: #23232B;
+      border-radius: 999px;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid #2F2F3A;
     }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--orange);
-      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.2);
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    button {
-      border: none;
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF7A00, #FF5500);
+      border: 2px solid #F8F9FA;
       cursor: pointer;
-      transition: transform 0.14s ease, filter 0.2s ease;
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.65);
+      transition: transform 0.15s ease;
     }
-
-    button:active { transform: scale(0.98); }
-
-    .btn-orange {
-      background: var(--orange);
-      color: #0b0b0e;
-      box-shadow: 0 6px 18px rgba(255, 106, 0, 0.3);
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
     }
-
-    .btn-orange:hover { background: var(--orange-bright); }
-
-    .btn-gold {
-      background: var(--gold-grad);
-      color: #161003;
-      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.28);
-    }
-
-    .btn-dark {
-      background: #23232e;
-      color: #ffffff;
-      border: 1px solid #3c3c4c;
-    }
-
-    /* Separate Top Header Card */
-    .nav-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .nav-card h1 {
-      margin: 8px 0 2px;
-      font-size: 24px;
-    }
-
-    .user-chip {
-      font-size: 13px;
-      color: #b7b7c6;
-      margin: 0;
-    }
-
-    /* Separate Input Cards Grid */
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px;
-      margin-bottom: 22px;
-    }
-
-    .step-badge {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--orange);
-      margin-bottom: 6px;
-    }
-
-    .card-heading {
-      margin: 0 0 12px;
-      font-size: 18px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .audio-drop {
-      border: 1px dashed rgba(212, 175, 55, 0.55);
-      border-radius: 14px;
-      padding: 16px;
-      background: #0e0e13;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .status-line {
-      font-size: 13px;
-      color: #c5c5d3;
-      margin: 0;
-      line-height: 1.45;
-    }
-
-    /* Output Section */
-    .results-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 10px 0 14px;
-      padding: 0 4px;
-    }
-
-    .results-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--obsidian);
-      margin: 0;
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-btn {
-      padding: 8px 14px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: #181820;
-      color: #e5e5ef;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-    }
-
-    .filter-btn.active {
-      background: var(--gold-grad);
-      color: #161003;
-      border-color: transparent;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .patch-card {
-      background: linear-gradient(165deg, #1b1b24 0%, #0f0f14 100%);
-      border: 1.5px solid var(--gold-border);
-      border-radius: 18px;
-      padding: 20px;
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF7A00, #FF5500);
+      border: 2px solid #F8F9FA;
       cursor: pointer;
-      box-shadow: 0 14px 30px rgba(10, 10, 13, 0.2);
-      transition: transform 0.16s ease, border-color 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 190px;
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.65);
     }
 
-    .patch-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--orange);
+    /* Subtle Studio Grid Texture */
+    .studio-grid-bg {
+      background-size: 24px 24px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
     }
 
-    .patch-cat {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.11em;
-      color: var(--orange);
-      margin-bottom: 6px;
-    }
-
-    .patch-title {
-      margin: 0 0 10px;
-      font-size: 18px;
-      color: #ffffff;
-    }
-
-    .patch-snippet {
-      font-size: 13px;
-      color: #bdbdca;
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin: 0 0 14px;
-    }
-
-    .patch-cta {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold-text);
-    }
-
-    /* Pop-Up Modal Card */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 8, 12, 0.78);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 999;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 660px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background:
-        radial-gradient(circle at top right, rgba(212, 175, 55, 0.22), transparent 46%),
-        linear-gradient(180deg, #ffffff 0%, #f5efe2 100%);
-      color: var(--obsidian);
-      border: 2px solid #d4af37;
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid rgba(143, 105, 18, 0.25);
-    }
-
-    .modal-title {
-      margin: 0;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 21px;
-      color: var(--obsidian);
-    }
-
-    .modal-body {
-      white-space: pre-wrap;
-      font-size: 15px;
-      line-height: 1.68;
-      color: #1c1c22;
-    }
-
-    footer {
-      text-align: center;
-      color: #494338;
-      font-weight: 600;
-      font-size: 12px;
-      margin-top: 34px;
-    }
-
+    /* Print Stylesheet for High-Contrast Clean Studio PDF */
     @media print {
-      body { background: #ffffff !important; color: #000000 !important; padding: 0; }
-      .nav-card button, .controls-grid, .filter-bar, .patch-cta, .modal-backdrop { display: none !important; }
-      .luxury-card, .patch-card { background: #ffffff !important; color: #000000 !important; border: 1px solid #888 !important; box-shadow: none !important; }
-      .patch-snippet { display: block !important; -webkit-line-clamp: unset !important; color: #000000 !important; }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        background-image: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #patch-cards-section {
+        display: block !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+      }
+      .print-card {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        border: 1.5px solid #D1D5DB !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 16px !important;
+      }
+      .print-text-dark {
+        color: #111827 !important;
+      }
+      .print-text-muted {
+        color: #4B5563 !important;
+      }
+      .print-badge {
+        background: #FFF7ED !important;
+        color: #C2410C !important;
+        border: 1px solid #FDBA74 !important;
+      }
+      .print-box {
+        background: #F9FAFB !important;
+        border: 1px solid #E5E7EB !important;
+        color: #111827 !important;
+      }
     }
   </style>
 </head>
-<body>
-  <main class="shell">
-    <!-- SEPARATE SIGN-IN / CREATE ACCOUNT PAGE -->
-    <section id="loginView" class="auth-wrap">
-      <div class="luxury-card">
-        <div class="gold-pill">Cinematic Luxury Funk</div>
-        <h1 class="brand-title">The Savage Code Blueprint</h1>
-        <p id="loginStatus" class="subtext">Sign in or create an account to access your AI-to-MIDI studio cards.</p>
-        <label for="emailInput">Email Address</label>
-        <input id="emailInput" type="email" placeholder="you@example.com" />
-        <label for="passwordInput">Password</label>
-        <input id="passwordInput" type="password" placeholder="At least 6 characters" />
-        <div class="btn-row">
-          <button id="signInBtn" class="btn-orange" type="button">Sign In</button>
-          <button id="signUpBtn" class="btn-gold" type="button">Create Account</button>
+<body class="min-h-screen flex flex-col selection:bg-savageOrange selection:text-white">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 1. TOP STICKY STUDIO NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-borderSubtle no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Precision Crest Icon -->
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-panel to-obsidian border border-gold-subtle flex items-center justify-center shadow-gold-glow shrink-0">
+          <svg class="w-5 h-5 text-savageGoldLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h2l2-5 3 10 3-13 3 11 2-3h3" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-sm sm:text-lg md:text-xl font-bold tracking-wider text-metallic-gold truncate">
+              THE SAVAGE CODE BLUEPRINT
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold tracking-widest uppercase bg-savageGold/10 text-savageGoldLight border border-savageGold/30">
+              STUDIO EDITION
+            </span>
+          </div>
+          <p class="text-[11px] text-gray-400 hidden md:block tracking-wide">
+            Precision Audio Deconstruction &amp; Stock DAW Patch Synthesizer
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Status Pills & Account Action -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-panel border border-borderSubtle text-xs font-mono text-gray-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>16 kHz Mono Local Processing</span>
+        </div>
+        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-panel border border-borderSubtle text-xs font-mono text-gray-300">
+          <svg class="w-3.5 h-3.5 text-savageGoldLight" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Print-Ready Studio PDF</span>
+        </div>
+        <button id="btn-account" type="button" class="px-3.5 py-2 rounded-xl bg-panel hover:bg-panelHover border border-borderSubtle hover:border-gray-600 text-xs font-medium text-gray-200 transition-all flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-savageOrange"></span>
+          <span>Account / Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+    <!-- 2. MAIN STUDIO WORKSPACE (12-Column Asymmetric Grid) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
+
+      <!-- LEFT COLUMN (7 Cols): 01. AUDIO SOURCE & CLIP TRIMMER -->
+      <div class="lg:col-span-7 bg-studio border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-studio-card space-y-6">
+        <!-- Section Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-borderSubtle">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-savageGold/15 border border-savageGold/40 text-savageGoldLight font-mono text-xs font-bold flex items-center justify-center">
+              01
+            </span>
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold tracking-wide text-white">
+                AUDIO SOURCE &amp; CLIP TRIMMER
+              </h2>
+              <p class="text-xs text-gray-400">
+                Drop a track (.mp3, .wav, .m4a) — trim a 15s window locally, no external editor needed
+              </p>
+            </div>
+          </div>
+          <span class="self-start sm:self-center font-mono text-[11px] px-2.5 py-1 rounded-md bg-obsidian border border-borderSubtle text-gray-400">
+            MAX WINDOW: 15.0s
+          </span>
+        </div>
+
+        <!-- File Dropzone & Active Track Banner -->
+        <div id="dropzone" class="relative group rounded-xl border border-dashed border-gray-600 hover:border-savageOrange bg-obsidian/80 studio-grid-bg p-4 sm:p-5 transition-all cursor-pointer">
+          <input id="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.m4a" class="hidden" />
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-center sm:text-left">
+              <div class="w-11 h-11 rounded-xl bg-savageOrange/15 border border-savageOrange/40 text-savageOrange flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center justify-center sm:justify-start gap-2">
+                  <span id="track-title" class="text-sm font-semibold text-white truncate max-w-[230px] sm:max-w-[310px]">
+                    Leaverightafter (Hood Thump Seduction Mix).mp3
+                  </span>
+                  <span id="track-badge" class="px-1.5 py-0.5 text-[10px] font-mono uppercase rounded bg-savageGold/15 text-savageGoldLight border border-savageGold/30">
+                    DEMO LOADED
+                  </span>
+                </div>
+                <p id="track-meta" class="text-xs font-mono text-gray-400 mt-0.5">
+                  8.3 MB · 4:18.0 Total · 44.1 kHz Stereo Source
+                </p>
+              </div>
+            </div>
+
+            <button type="button" id="btn-browse-track" class="px-3.5 py-2 rounded-xl bg-panel hover:bg-panelHover border border-borderSubtle text-xs font-medium text-gray-200 whitespace-nowrap transition-colors flex items-center gap-1.5 shrink-0">
+              <svg class="w-3.5 h-3.5 text-savageOrange" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Swap / Browse Audio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Waveform & 15s Clip Selector -->
+        <div class="bg-panel border border-borderSubtle rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-gray-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-savageOrange"></span>
+              Clip Selector — Precision 15s Window
+            </span>
+            <span class="text-[11px] font-mono text-gray-400">
+              Drag orange window or scrub sliders
+            </span>
+          </div>
+
+          <!-- 4 Telemetry Readout Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Track Length</div>
+              <div id="stat-track-length" class="text-sm sm:text-base font-mono font-bold text-white mt-0.5">4:18.0</div>
+            </div>
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Clip Start</div>
+              <div id="stat-clip-start" class="text-sm sm:text-base font-mono font-bold text-savageOrange mt-0.5">3:52.5</div>
+            </div>
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Clip End</div>
+              <div id="stat-clip-end" class="text-sm sm:text-base font-mono font-bold text-savageOrange mt-0.5">4:07.5</div>
+            </div>
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-2.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Window</div>
+              <div id="stat-window-len" class="text-sm sm:text-base font-mono font-bold text-savageGoldLight mt-0.5">15.0 s</div>
+            </div>
+          </div>
+
+          <!-- Interactive Waveform Canvas Container -->
+          <div class="relative rounded-xl bg-obsidian border border-borderSubtle overflow-hidden select-none">
+            <canvas id="waveform-canvas" class="w-full h-28 sm:h-32 block cursor-ew-resize"></canvas>
+            <div class="flex justify-between px-3 py-1.5 bg-obsidian/95 border-t border-borderSubtle text-[10px] font-mono text-gray-500">
+              <span>0:00.0</span>
+              <span id="wf-mid-time">2:09.0</span>
+              <span id="wf-end-time">4:18.0</span>
+            </div>
+          </div>
+
+          <!-- Dual Precision Range Sliders -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs font-mono">
+                <label for="slider-start" class="text-gray-400">Start Time</label>
+                <span id="label-start-sec" class="px-2 py-0.5 rounded bg-obsidian border border-borderSubtle text-savageOrange font-semibold">232.5s</span>
+              </div>
+              <input id="slider-start" type="range" min="0" max="243" step="0.5" value="232.5" class="studio-slider" />
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs font-mono">
+                <label for="slider-end" class="text-gray-400">End Time (Locked ≤15s)</label>
+                <span id="label-end-sec" class="px-2 py-0.5 rounded bg-obsidian border border-borderSubtle text-savageOrange font-semibold">247.5s</span>
+              </div>
+              <input id="slider-end" type="range" min="1" max="258" step="0.5" value="247.5" class="studio-slider" />
+            </div>
+          </div>
+
+          <!-- Transport & Auto-Detect Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-borderSubtle">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btn-play-clip" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-savageOrange to-savageAmber hover:brightness-110 text-white font-semibold text-xs sm:text-sm shadow-orange-glow transition-all flex items-center gap-2">
+                <svg id="icon-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="icon-pause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+                <span id="btn-play-text">Play 15s Clip</span>
+              </button>
+
+              <button id="btn-auto-loudest" type="button" class="px-3.5 py-2.5 rounded-xl bg-obsidian hover:bg-panelHover border border-borderSubtle hover:border-savageGold/50 text-xs sm:text-sm font-medium text-gray-200 transition-all flex items-center gap-1.5">
+                <span class="text-savageGoldLight">⚡</span>
+                <span>Auto-Detect Loudest 15s</span>
+              </button>
+            </div>
+
+            <span class="text-[11px] font-mono text-gray-400">
+              16 kHz mono WAV · ~469 KB payload
+            </span>
+          </div>
+        </div>
+
+        <!-- Sound Curve & Telemetry Diagnostic Bar -->
+        <div class="bg-panel border border-borderSubtle rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-gray-300">
+              Sound Curve &amp; Harmonic Telemetry <span class="text-gray-500">— Selected Clip</span>
+            </span>
+            <span class="text-[11px] font-mono text-emerald-400">● DSP Ready</span>
+          </div>
+
+          <!-- Key Metrics Strip -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
+              <div class="text-[10px] font-mono uppercase text-gray-400">Detected BPM</div>
+              <div id="metric-bpm" class="text-lg sm:text-xl font-mono font-bold text-white mt-0.5">134</div>
+            </div>
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
+              <div class="text-[10px] font-mono uppercase text-gray-400">Musical Key (Est.)</div>
+              <div id="metric-key" class="text-lg sm:text-xl font-mono font-bold text-savageGoldLight mt-0.5">A# minor</div>
+            </div>
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-3">
+              <div class="text-[10px] font-mono uppercase text-gray-400">True Peak</div>
+              <div id="metric-peak" class="text-lg sm:text-xl font-mono font-bold text-savageOrange mt-0.5">-4.3 dB</div>
+            </div>
+          </div>
+
+          <!-- 6-Band EQ Spectrum Bar Chart -->
+          <div class="grid grid-cols-6 gap-2 sm:gap-3 pt-1" id="eq-bands-container">
+            <!-- Populated cleanly via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (5 Cols): 02. TARGET DAW & 03. ACTION CONSOLE -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- 02. TARGET DAW SELECTOR CARD -->
+        <div class="bg-studio border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-studio-card space-y-5">
+          <div class="flex items-center gap-3 pb-4 border-b border-borderSubtle">
+            <span class="w-7 h-7 rounded-lg bg-savageGold/15 border border-savageGold/40 text-savageGoldLight font-mono text-xs font-bold flex items-center justify-center">
+              02
+            </span>
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold tracking-wide text-white">
+                TARGET DAW
+              </h2>
+              <p class="text-xs text-gray-400">
+                Every click path, stock preset &amp; knob is locked to your DAW
+              </p>
+            </div>
+          </div>
+
+          <!-- 2x2 + 1 Hardware-Style DAW Grid -->
+          <div id="daw-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- DAW tiles injected & managed via JS -->
+          </div>
+        </div>
+
+        <!-- 03. ACTION CONSOLE CARD -->
+        <div class="bg-studio border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-studio-card space-y-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-savageOrange to-transparent opacity-80"></div>
+
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-savageGold/15 border border-savageGold/40 text-savageGoldLight font-mono text-xs font-bold flex items-center justify-center">
+              03
+            </span>
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold tracking-wide text-white">
+                GENERATE BLUEPRINT
+              </h2>
+              <p class="text-xs text-gray-400">
+                Synthesize exact instrument chains &amp; studio patch cards
+              </p>
+            </div>
+          </div>
+
+          <!-- Lock & Privacy Status Callouts -->
+          <div class="space-y-2.5 bg-obsidian border border-borderSubtle rounded-xl p-3.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-gray-400">Active DAW Lock:</span>
+              <span id="console-daw-lock" class="font-mono font-semibold text-savageOrange">BandLab (Stock Only)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-gray-400">Clip Payload:</span>
+              <span id="console-clip-range" class="font-mono text-gray-200">3:52.5 → 4:07.5 (15.0s)</span>
+            </div>
+            <div class="pt-2 border-t border-borderSubtle flex items-start gap-2 text-[11px] text-gray-400">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span>Zero full-track uploads. Only your 15s clip &amp; spectral telemetry are analyzed.</span>
+            </div>
+          </div>
+
+          <!-- High-Impact Generate CTA -->
+          <button id="btn-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-savageOrange via-savageAmber to-savageOrange hover:brightness-110 active:scale-[0.99] text-white font-bold text-sm sm:text-base tracking-wide shadow-orange-glow transition-all flex items-center justify-center gap-2.5">
+            <svg id="gen-sparkle-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+            <svg id="gen-spinner-icon" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span id="btn-generate-label">Generate Savage Code Blueprint</span>
+          </button>
+
+          <p class="text-center text-[11px] font-mono text-gray-400">
+            Patch Cards will be engineered strictly for <span id="console-daw-footer" class="text-white font-semibold">BandLab</span>
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- SEPARATE BLUEPRINT GENERATOR PAGE (MULTI-CARD LAYOUT) -->
-    <section id="generatorView" class="hidden">
-      <!-- CARD 1: TOP STUDIO HEADER -->
-      <header class="luxury-card nav-card">
+    <!-- 3. FULL-WIDTH OUTPUT SECTION — STUDIO PATCH CARDS -->
+    <section id="patch-cards-section" class="space-y-6 pt-2">
+      <!-- Header Bar with Gold Divider & Export Controls -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-gold-subtle">
         <div>
-          <div class="gold-pill">Cinematic Luxury Funk Studio</div>
-          <h1 class="brand-title">The Savage Code Blueprint</h1>
-          <p id="userLabel" class="user-chip"></p>
-        </div>
-        <div class="btn-row">
-          <button id="pdfBtn" class="btn-gold" type="button">Export PDF</button>
-          <button id="signOutBtn" class="btn-dark" type="button">Sign Out</button>
-        </div>
-      </header>
-
-      <!-- SEPARATE STUDIO INPUT CARDS -->
-      <div class="controls-grid">
-        <!-- CARD 2: AUDIO UPLOADER -->
-        <div class="luxury-card">
-          <div class="step-badge">Step 01 • Audio Source</div>
-          <h2 class="card-heading">Upload Track or Demo</h2>
-          <div class="audio-drop">
-            <div class="btn-row">
-              <button id="pickAudioBtn" class="btn-gold" type="button">Select Audio Track</button>
-              <button id="clearAudioBtn" class="btn-dark hidden" type="button">Clear</button>
-            </div>
-            <p id="audioStatus" class="status-line">Optional: pick an MP3, WAV, or M4A file for client-side compression.</p>
-            <input id="audioFileInput" type="file" accept="*/*" class="hidden" />
+          <div class="flex items-center gap-2.5">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-savageOrange font-semibold">
+              YOUR BLUEPRINT LANDS HERE
+            </span>
+            <span id="output-daw-pill" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-savageGold/15 text-savageGoldLight border border-savageGold/30">
+              BANDLAB EDITION
+            </span>
           </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wider text-metallic-gold mt-1">
+            STUDIO PATCH CARDS
+          </h2>
         </div>
 
-        <!-- CARD 3: TARGET DAW & VIBE -->
-        <div class="luxury-card">
-          <div class="step-badge">Step 02 • DAW & Direction</div>
-          <h2 class="card-heading">Configure Studio Target</h2>
-          <label for="dawSelect">Target DAW</label>
-          <select id="dawSelect">
-            <option value="BandLab">BandLab</option>
-            <option value="FL Studio">FL Studio</option>
-            <option value="Ableton Live">Ableton Live</option>
-            <option value="Logic Pro">Logic Pro</option>
-          </select>
+        <!-- Export & Copy Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <button id="btn-copy-text" type="button" class="px-4 py-2.5 rounded-xl bg-panel hover:bg-panelHover border border-borderSubtle hover:border-gray-600 text-xs sm:text-sm font-medium text-gray-200 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 text-savageGoldLight" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>Copy Plain Text</span>
+          </button>
 
-          <label for="notesInput">Track Vibe, Tempo, Chords & Vocals</label>
-          <textarea id="notesInput" rows="3" placeholder="e.g., 96 BPM smooth funk-R&B, warm sub bass, Rhodes chords, airy lead vocal + lush harmonies..."></textarea>
-
-          <div class="btn-row">
-            <button id="generateBtn" class="btn-orange" type="button">Generate Studio Cards</button>
-          </div>
-          <p id="genStatus" class="status-line" style="margin-top:12px;">Tap Generate to create your 4 separate pop-up patch cards.</p>
+          <button id="btn-export-pdf" type="button" class="px-4 py-2.5 rounded-xl bg-savageGold/15 hover:bg-savageGold/25 border border-savageGold/40 text-xs sm:text-sm font-semibold text-savageGoldLight transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Export Studio PDF</span>
+          </button>
         </div>
       </div>
 
-      <!-- SEPARATE OUTPUT PATCH CARDS -->
-      <div id="resultsSection" class="hidden">
-        <div class="results-header">
-          <h2 class="results-title">Studio Patch Cards</h2>
-          <div id="filterBar" class="filter-bar">
-            <button class="filter-btn active" data-filter="all" type="button">All Cards</button>
-            <button class="filter-btn" data-filter="instrumentation" type="button">Instrumentation</button>
-            <button class="filter-btn" data-filter="midiChords" type="button">MIDI & Chords</button>
-            <button class="filter-btn" data-filter="leadVocal" type="button">Lead Vocal</button>
-            <button class="filter-btn" data-filter="harmonyPatch" type="button">Harmony Stack</button>
+      <!-- Track Overview Master Card -->
+      <div class="bg-studio border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-studio-card print-card space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-savageGoldLight">Track Overview Master Sheet</span>
+            <h3 id="overview-track-name" class="text-lg sm:text-xl font-bold text-white print-text-dark mt-0.5">
+              Leaverightafter (Hood Thump Seduction Mix)
+            </h3>
+          </div>
+          <span id="overview-timestamp" class="text-xs font-mono text-gray-400 print-text-muted">
+            Analyzed Window: 3:52.5 – 4:07.5 · Target: BandLab
+          </span>
+        </div>
+
+        <!-- 4-Metric Header -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 print-box">
+            <div class="text-[10px] font-mono uppercase text-gray-400 print-text-muted">Tempo</div>
+            <div id="ov-bpm" class="text-lg sm:text-xl font-mono font-bold text-white print-text-dark mt-0.5">134 BPM</div>
+          </div>
+          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 print-box">
+            <div class="text-[10px] font-mono uppercase text-gray-400 print-text-muted">Key Signature</div>
+            <div id="ov-key" class="text-lg sm:text-xl font-mono font-bold text-savageGoldLight print-text-dark mt-0.5">A# Minor</div>
+          </div>
+          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 print-box">
+            <div class="text-[10px] font-mono uppercase text-gray-400 print-text-muted">Time Signature</div>
+            <div id="ov-time" class="text-lg sm:text-xl font-mono font-bold text-white print-text-dark mt-0.5">4/4 Time</div>
+          </div>
+          <div class="bg-obsidian border border-borderSubtle rounded-xl p-3.5 print-box">
+            <div class="text-[10px] font-mono uppercase text-gray-400 print-text-muted">Headroom / Peak</div>
+            <div id="ov-peak" class="text-lg sm:text-xl font-mono font-bold text-savageOrange print-text-dark mt-0.5">-4.3 dB Peak</div>
           </div>
         </div>
 
-        <div id="cardsGrid" class="cards-grid">
-          <div class="patch-card" data-key="instrumentation" data-title="DAW Instrumentation & Mix">
-            <div>
-              <div class="patch-cat">Card 01 • Instrumentation</div>
-              <h3 class="patch-title">DAW Instruments & Mix</h3>
-              <p id="preview-instrumentation" class="patch-snippet"></p>
-            </div>
-            <span class="patch-cta">Open Pop-Up Card →</span>
-          </div>
-
-          <div class="patch-card" data-key="midiChords" data-title="MIDI Notes & Chord Progression">
-            <div>
-              <div class="patch-cat">Card 02 • MIDI & Chords</div>
-              <h3 class="patch-title">MIDI & Chord Sheet</h3>
-              <p id="preview-midiChords" class="patch-snippet"></p>
-            </div>
-            <span class="patch-cta">Open Pop-Up Card →</span>
-          </div>
-
-          <div class="patch-card" data-key="leadVocal" data-title="Lead Vocal Chain">
-            <div>
-              <div class="patch-cat">Card 03 • Lead Vocal</div>
-              <h3 class="patch-title">Lead Vocal Patch</h3>
-              <p id="preview-leadVocal" class="patch-snippet"></p>
-            </div>
-            <span class="patch-cta">Open Pop-Up Card →</span>
-          </div>
-
-          <div class="patch-card" data-key="harmonyPatch" data-title="Harmony Stack Patch">
-            <div>
-              <div class="patch-cat">Card 04 • Harmony Stack</div>
-              <h3 class="patch-title">Harmony & Backing Patch</h3>
-              <p id="preview-harmonyPatch" class="patch-snippet"></p>
-            </div>
-            <span class="patch-cta">Open Pop-Up Card →</span>
+        <!-- Song Structure Timeline Pills -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-gray-400 print-text-muted">Song Structure Map</div>
+          <div id="structure-pills" class="flex flex-wrap gap-2">
+            <!-- Populated via JS -->
           </div>
         </div>
+
+        <!-- Mix & Mastering Notes -->
+        <div class="bg-obsidian/90 border border-borderSubtle rounded-xl p-4 print-box">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-savageGoldLight print-text-dark mb-1">
+            Mix &amp; Mastering Engineering Notes
+          </div>
+          <p id="mix-notes-text" class="text-xs sm:text-sm text-gray-300 print-text-dark leading-relaxed">
+            Sub-heavy late-night bounce anchored by a saturated 808 fundamental at 46.2 Hz (F#1/A#1). Keep low-mids carved around 260 Hz so the velvet Rhodes chords sit wide in the stereo field while the snare transient punches cleanly at -4.3 dB true peak.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2-Column Responsive Instrument Patch Cards Grid -->
+      <div id="patch-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Instrument Patch Cards rendered dynamically via JS -->
       </div>
     </section>
-
-    <footer>© 2026 Fanatic Fashions LLC. All rights reserved.</footer>
   </main>
 
-  <!-- POP-UP MODAL CARD -->
-  <div id="patchModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="modalTitle" class="modal-title">Patch Details</h3>
-        <button id="closeModalBtn" class="btn-dark" type="button">Close ✕</button>
+  <!-- Subtle Studio Footer -->
+  <footer class="border-t border-borderSubtle py-6 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+      <div class="font-display tracking-wider text-gray-400">
+        THE SAVAGE CODE BLUEPRINT <span class="text-savageGold">·</span> STUDIO WORKSTATION
       </div>
-      <div id="modalBody" class="modal-body"></div>
+      <div class="font-mono text-[11px]">
+        Each card specifies exact click paths, stock presets, rotary dials, FX chains &amp; Ear-Check Tips.
+      </div>
     </div>
-  </div>
+  </footer>
 
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+  <!-- INTERACTIVE WORKSTATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. STUDIO STATE & PRESET DAW DATA
+    // =========================================================================
+    const DAW_OPTIONS = [
+      { id: 'BandLab', code: 'BL', platforms: 'Web · iPad · iPhone', stockNote: 'Virtual Instruments & BandLab FX' },
+      { id: 'FL Studio', code: 'FL', platforms: 'Windows · macOS · iPad', stockNote: 'FLEX, Sytrus, Fruity Parametric EQ 2' },
+      { id: 'Logic Pro', code: 'LP', platforms: 'Mac · iPad', stockNote: 'Alchemy, ES2, Channel EQ, ChromaVerb' },
+      { id: 'Ableton Live', code: 'AL', platforms: 'Windows · macOS', stockNote: 'Wavetable, Operator, EQ Eight, Glue Comp' },
+      { id: 'GarageBand', code: 'GB', platforms: 'iPad · iPhone · Mac', stockNote: 'Alchemy Synth, AU Plugins, Visual EQ' }
+    ];
 
-    const loginView = document.getElementById('loginView');
-    const generatorView = document.getElementById('generatorView');
-    const loginStatus = document.getElementById('loginStatus');
-    const userLabel = document.getElementById('userLabel');
-    const pickAudioBtn = document.getElementById('pickAudioBtn');
-    const clearAudioBtn = document.getElementById('clearAudioBtn');
-    const audioFileInput = document.getElementById('audioFileInput');
-    const audioStatus = document.getElementById('audioStatus');
-    const genStatus = document.getElementById('genStatus');
-    const resultsSection = document.getElementById('resultsSection');
-    const patchModal = document.getElementById('patchModal');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalBody = document.getElementById('modalBody');
+    const EQ_BANDS = [
+      { label: 'Sub', pct: 81, highlight: true },
+      { label: 'Bass', pct: 12, highlight: false },
+      { label: 'Low-Mid', pct: 1, highlight: false },
+      { label: 'Mid', pct: 4, highlight: false },
+      { label: 'Presence', pct: 1, highlight: false },
+      { label: 'Air', pct: 1, highlight: false }
+    ];
 
-    const AUDIO_EXT_RE = /\.(mp3|wav|m4a|aac|ogg|oga|flac|aif|aiff|caf|mp4|webm)$/i;
-
-    let auth = null;
-    let currentCards = {};
-    let compressedAudio = null;
-
-    function showGenerator(user) {
-      loginView.classList.add('hidden');
-      generatorView.classList.remove('hidden');
-      userLabel.textContent = `Signed in as ${user.email}`;
-    }
-
-    function showLogin(msg) {
-      generatorView.classList.add('hidden');
-      loginView.classList.remove('hidden');
-      if (msg) loginStatus.textContent = msg;
-    }
-
-    function encodeWavMono16k(audioBuffer) {
-      const targetRate = 16000;
-      const mono = new Float32Array(audioBuffer.length);
-      const numChannels = audioBuffer.numberOfChannels;
-      for (let ch = 0; ch < numChannels; ch++) {
-        const data = audioBuffer.getChannelData(ch);
-        for (let i = 0; i < data.length; i++) mono[i] += data[i] / numChannels;
-      }
-      const ratio = audioBuffer.sampleRate / targetRate;
-      const outLen = Math.max(1, Math.floor(mono.length / ratio));
-      const resampled = new Float32Array(outLen);
-      for (let i = 0; i < outLen; i++) {
-        resampled[i] = mono[Math.min(mono.length - 1, Math.floor(i * ratio))];
-      }
-      const buffer = new ArrayBuffer(44 + resampled.length * 2);
-      const view = new DataView(buffer);
-      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + resampled.length * 2, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, targetRate, true);
-      view.setUint32(28, targetRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, resampled.length * 2, true);
-      let offset = 44;
-      for (let i = 0; i < resampled.length; i++) {
-        const s = Math.max(-1, Math.min(1, resampled[i]));
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-        offset += 2;
-      }
-      return buffer;
-    }
-
-    function arrayBufferToBase64(buf) {
-      let binary = '';
-      const bytes = new Uint8Array(buf);
-      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
-    }
-
-    pickAudioBtn.onclick = () => {
-      audioFileInput.value = '';
-      audioFileInput.click();
+    // DAW-tailored patch cards database for realistic instant switching & generation
+    const BLUEPRINT_PRESETS = {
+      'BandLab': [
+        {
+          title: '808 Sub Bass (Hood Thump)',
+          category: 'Bass · Sub',
+          preset: '808 Heavy Sub',
+          clickPath: '+ Add Track → Virtual Instruments → Bass → 808 Heavy Sub',
+          dials: [
+            { name: 'Attack', val: 8 },
+            { name: 'Release', val: 64 },
+            { name: 'Tone', val: 38 },
+            { name: 'Glide', val: 28 }
+          ],
+          fxChain: ['1. Graphic EQ (+4dB @ 50Hz)', '2. BL1176 Compressor (4:1)', '3. Tape Simulator (Drive 22%)'],
+          patternType: 'notes',
+          patternLabel: 'Bar-by-Bar MIDI Notes (A# Minor)',
+          patternContent: 'Bar 1: A#1 (dotted quarter) → A#1 (eighth) | Bar 2: F#1 (half) → G#1 (half) | Bar 3: A#1 (quarter) → C#2 (glide) → A#1 | Bar 4: F1 (whole, pitch drop -12st)',
+          earCheck: 'Solo the 808 with the kick; if low-end blurs on phone speakers, boost Tone to 44% to bring out 2nd-order harmonics.'
+        },
+        {
+          title: 'Velvet Rhodes Chord Pad',
+          category: 'Keys · Electric Piano',
+          preset: 'Lo-Fi Rhodes MK1',
+          clickPath: '+ Add Track → Virtual Instruments → Keyboards → Lo-Fi Rhodes MK1',
+          dials: [
+            { name: 'Attack', val: 24 },
+            { name: 'Release', val: 72 },
+            { name: 'Tone', val: 46 },
+            { name: 'Glide', val: 0 }
+          ],
+          fxChain: ['1. Studio Reverb (Room 28%)', '2. Stereo Chorus (Rate 0.6Hz)', '3. Filter Echo (1/4 Dotted, 14% Mix)'],
+          patternType: 'notes',
+          patternLabel: 'Bar-by-Bar Chord Voicings',
+          patternContent: 'Bar 1–2: A#m9 (A#3 - C#4 - F4 - G#4 - C5) | Bar 3: F#maj7 (F#3 - A#3 - C#4 - F4) | Bar 4: G#6add9 (G#3 - C4 - F4 - A#4)',
+          earCheck: 'Roll off everything below 160 Hz on the Rhodes track so the chord warmth never collides with the 808 sub fundamental.'
+        },
+        {
+          title: 'Crisp Trap Snare & Rim',
+          category: 'Drums · Percussion',
+          preset: 'Atlanta Trap Kit 02',
+          clickPath: '+ Add Track → Drum Machine → Hip Hop & Trap → Atlanta Trap Kit 02',
+          dials: [
+            { name: 'Attack', val: 4 },
+            { name: 'Release', val: 34 },
+            { name: 'Tone', val: 74 },
+            { name: 'Glide', val: 0 }
+          ],
+          fxChain: ['1. Punchy Comp (Fast Release)', '2. Ambience Reverb (Short 0.4s)', '3. Exciter (+2.5dB @ 6.5kHz)'],
+          patternType: 'steps',
+          patternLabel: '16-Step Sequencer Grid (Snare / Rim Accent)',
+          steps: [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,1,0],
+          earCheck: 'Layer the rimshot 3 dB quieter than the main snare on step 8 and step 15 to create that hypnotic late-night bounce.'
+        },
+        {
+          title: 'Lead Vocal Harmony Chain',
+          category: 'Vocals · Aux Bus',
+          preset: 'Midnight R&B Vocal',
+          clickPath: '+ Add Track → Voice/Audio → FX Preset → Midnight R&B Vocal',
+          dials: [
+            { name: 'Attack', val: 14 },
+            { name: 'Release', val: 48 },
+            { name: 'Tone', val: 68 },
+            { name: 'Glide', val: 12 }
+          ],
+          fxChain: ['1. DeEsser (6.2kHz)', '2. FBK Compressor (3.5:1)', '3. Space Maker Delay (1/8 Ping-Pong)'],
+          patternType: 'notes',
+          patternLabel: 'Harmony Interval & Formant Guide',
+          patternContent: 'Lead: Center (0 pan) | High Double: +1 Octave (-18 dB, panned L25/R25) | Low Harmony: Perfect 5th below (-12 dB)',
+          earCheck: 'Keep delay wet mix below 18% during dense lyric runs so consonants stay razor-sharp in the center image.'
+        }
+      ]
     };
 
-    clearAudioBtn.onclick = () => {
-      compressedAudio = null;
-      audioFileInput.value = '';
-      clearAudioBtn.classList.add('hidden');
-      audioStatus.textContent = 'Optional: pick an MP3, WAV, or M4A file for client-side compression.';
-    };
-
-    audioFileInput.onchange = async () => {
-      const file = audioFileInput.files && audioFileInput.files[0];
-      if (!file) {
-        compressedAudio = null;
-        clearAudioBtn.classList.add('hidden');
-        audioStatus.textContent = 'Optional: pick an MP3, WAV, or M4A file for client-side compression.';
-        return;
-      }
-
-      const looksLikeAudio = (file.type && file.type.startsWith('audio/')) || AUDIO_EXT_RE.test(file.name);
-      if (!looksLikeAudio) {
-        compressedAudio = null;
-        clearAudioBtn.classList.remove('hidden');
-        audioStatus.textContent = `"${file.name}" is not a recognized audio file—pick an MP3, WAV, M4A, or AAC track.`;
-        return;
-      }
-
-      clearAudioBtn.classList.remove('hidden');
-      audioStatus.textContent = `Compressing "${file.name}"...`;
-      try {
-        const arrBuf = await file.arrayBuffer();
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const decoded = await ctx.decodeAudioData(arrBuf);
-        const wavBuf = encodeWavMono16k(decoded);
-        await ctx.close();
-        compressedAudio = {
-          fileName: file.name,
-          mimeType: 'audio/wav',
-          base64: arrayBufferToBase64(wavBuf)
-        };
-        const kb = Math.round(wavBuf.byteLength / 1024);
-        audioStatus.textContent = `Ready: ${file.name} (${kb} KB WAV)`;
-      } catch (err) {
-        compressedAudio = null;
-        audioStatus.textContent = `Could not compress "${file.name}" (${err.message}); text notes will still be used.`;
-      }
-    };
-
-    async function init() {
-      const res = await fetch('/api/config');
-      const cfg = await res.json();
-      if (cfg.firebase && cfg.firebase.apiKey) {
-        const app = initializeApp(cfg.firebase);
-        auth = getAuth(app);
-        onAuthStateChanged(auth, (u) => {
-          if (u) showGenerator(u);
-          else showLogin('Sign in or create an account to access your AI-to-MIDI studio cards.');
-        });
-      } else {
-        showLogin('Firebase config missing—check Render environment variables.');
-      }
-    }
-
-    document.getElementById('signInBtn').onclick = async () => {
-      if (!auth) return;
-      try {
-        await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
-      } catch (err) {
-        loginStatus.textContent = err.message;
-      }
-    };
-
-    document.getElementById('signUpBtn').onclick = async () => {
-      if (!auth) return;
-      try {
-        await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
-      } catch (err) {
-        loginStatus.textContent = err.message;
-      }
-    };
-
-    document.getElementById('signOutBtn').onclick = async () => {
-      if (!auth) return;
-      await signOut(auth);
-    };
-
-    document.getElementById('pdfBtn').onclick = () => {
-      window.print();
-    };
-
-    document.querySelectorAll('.filter-btn').forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const filter = btn.getAttribute('data-filter');
-        document.querySelectorAll('.patch-card').forEach((card) => {
-          const match = filter === 'all' || card.getAttribute('data-key') === filter;
-          card.classList.toggle('hidden', !match);
-        });
+    // Clone & adapt presets dynamically for other DAWs so every DAW feels authentic
+    function getPatchCardsForDAW(dawName) {
+      if (BLUEPRINT_PRESETS[dawName]) return BLUEPRINT_PRESETS[dawName];
+      const dawMaps = {
+        'FL Studio': [
+          ['Channel Rack → + → FLEX → Essential Bass → 808 Sub Clean', 'Fruity Parametric EQ 2', 'Fruity Soft Clipper', 'Soundgoodizer (A · 18%)'],
+          ['Channel Rack → + → FL Keys → Rhodes Stage 73', 'Fruity Reverb 2 (26% Wet)', 'Fruity Chorus', 'Fruity Delay 3 (Ping-Pong)'],
+          ['Channel Rack → Packs → Drums → Trap Snare 09', 'Fruity Limiter (Comp)', 'Fruity Parametric EQ 2 (+3dB 5kHz)', 'Fruity WaveShaper'],
+          ['Mixer Insert 4 → Slot 1 → Pitcher (A# Minor)', 'Fruity Compressor (3.5:1)', 'Fruity Convolver (Vocal Hall)', 'Fruity Delay Bank']
+        ],
+        'Logic Pro': [
+          ['Track → New Software Instrument → Alchemy → 808 Sub Bass', 'Channel EQ (+4dB @ 48Hz)', 'Compressor (Studio FET)', 'Phat FX (Bass Enhancer)'],
+          ['Track → New Software Instrument → Vintage Electric Piano → Suitcase', 'ChromaVerb (Smooth Room)', 'Ensemble (Lush)', 'Tape Delay (1/4 Dotted)'],
+          ['Track → Drum Machine Designer → Trap Door Kit', 'Multipressor', 'Channel EQ (High Shelf +2dB)', 'EnVerb (Tight Snare)'],
+          ['Audio Track → Pitch Correction (A# Minor) → Channel Strip', 'Compressor (Opto)', 'Space Designer (Plate 1.1s)', 'Stereo Delay']
+        ],
+        'Ableton Live': [
+          ['Browser → Instruments → Hip Hop Sub Bass → Deep 808', 'EQ Eight (45Hz Boost)', 'Glue Compressor (4:1)', 'Saturator (Analog Clip 3dB)'],
+          ['Browser → Instruments → Electric → Velvet MKII Keys', 'Hybrid Reverb (24%)', 'Chorus-Ensemble', 'Echo (Dotted 1/8)'],
+          ['Browser → Drums → 808 Core Kit → Snare & Rim', 'Drum Buss (Crunch 15%)', 'EQ Eight (HPF 140Hz)', 'Reverb (Decay 450ms)'],
+          ['Audio Track → Auto Filter → Compressor (Vocal)', 'EQ Eight (Air 8kHz)', 'Delay (Ping Pong 16%)', 'Utility (Width 115%)']
+        ],
+        'GarageBand': [
+          ['+ Track → Keyboard → Alchemy Synth → Bass → 808 Sub', 'Visual EQ (+4dB Bass)', 'Compressor (Thresh -16dB)', 'Overdrive (2.5 dB)'],
+          ['+ Track → Keyboard → Electric Piano → Classic Suitcase', 'Master Echo (18%)', 'Master Reverb (24%)', 'Chorus (Medium)'],
+          ['+ Track → Drummer → Hip Hop → Anton (Trap Kit)', 'Visual EQ (+3dB Treble)', 'Compressor (4:1)', 'Track Reverb (Short)'],
+          ['+ Track → Audio Recorder → Studio Vocal → Lead R&B', 'Noise Gate (-45dB)', 'Compressor (3:1)', 'Stereo Delay (15%)']
+        ]
       };
-    });
 
-    document.getElementById('generateBtn').onclick = async () => {
-      genStatus.textContent = 'Generating studio patch cards...';
-      resultsSection.classList.add('hidden');
-      try {
-        const payload = {
-          daw: dawSelect.value,
-          trackNotes: notesInput.value,
-          audioFileName: compressedAudio ? compressedAudio.fileName : '',
-          audioMimeType: compressedAudio ? compressedAudio.mimeType : '',
-          audioBase64: compressedAudio ? compressedAudio.base64 : ''
-        };
-        const r = await fetch('/api/analyze', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+      const base = BLUEPRINT_PRESETS['BandLab'];
+      const map = dawMaps[dawName] || dawMaps['FL Studio'];
+      return base.map((item, idx) => ({
+        ...item,
+        clickPath: map[idx][0],
+        fxChain: [`1. ${map[idx][1]}`, `2. ${map[idx][2]}`, `3. ${map[idx][3]}`]
+      }));
+    }
+
+    // Application Runtime State
+    const state = {
+      selectedDAW: 'BandLab',
+      trackName: 'Leaverightafter (Hood Thump Seduction Mix).mp3',
+      duration: 258.0, // 4:18.0
+      clipStart: 232.5,
+      clipEnd: 247.5,
+      bpm: 134,
+      key: 'A# minor',
+      peak: '-4.3 dB',
+      waveformPeaks: [],
+      isPlaying: false,
+      audioBuffer: null,
+      audioCtx: null,
+      sourceNode: null,
+      playTimeout: null,
+      playheadRaf: null,
+      playStartTimeCtx: 0
+    };
+
+    // =========================================================================
+    // 2. UTILITY FORMATTING & TOAST NOTIFICATIONS
+    // =========================================================================
+    function formatTimecode(seconds) {
+      const clamped = Math.max(0, seconds);
+      const mins = Math.floor(clamped / 60);
+      const secs = (clamped % 60).toFixed(1).padStart(4, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function showToast(message, accent = 'orange') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = accent === 'gold' ? 'border-savageGold/50 text-savageGoldLight' : 'border-savageOrange/50 text-white';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl bg-panel/95 backdrop-blur-md border ${borderClass} shadow-studio-card text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${accent === 'gold' ? 'bg-savageGoldLight' : 'bg-savageOrange'}"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 3. WAVEFORM GENERATION, CANVAS RENDERING & DRAG INTERACTION
+    // =========================================================================
+    function generateDemoPeaks(count = 160) {
+      const peaks = [];
+      for (let i = 0; i < count; i++) {
+        const norm = i / count;
+        // Create realistic song dynamics (intro -> verse -> chorus -> loud bridge/outro around 90%)
+        let envelope = 0.45;
+        if (norm < 0.12) envelope = 0.28 + norm * 1.5;
+        else if (norm > 0.35 && norm < 0.55) envelope = 0.78;
+        else if (norm > 0.84 && norm < 0.96) envelope = 0.96; // Loudest 15s pocket
+        const jitter = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.47) * Math.cos(i * 0.19));
+        peaks.push(Math.min(1, Math.max(0.12, envelope * jitter)));
+      }
+      return peaks;
+    }
+
+    function drawWaveform(playheadSec = null) {
+      const canvas = document.getElementById('waveform-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle center baseline
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, height / 2);
+      ctx.lineTo(width, height / 2);
+      ctx.stroke();
+
+      const startX = (state.clipStart / state.duration) * width;
+      const endX = (state.clipEnd / state.duration) * width;
+      const selWidth = Math.max(6, endX - startX);
+
+      // Highlighted 15s Window Fill
+      const selGrad = ctx.createLinearGradient(startX, 0, endX, 0);
+      selGrad.addColorStop(0, 'rgba(255, 85, 0, 0.18)');
+      selGrad.addColorStop(0.5, 'rgba(255, 122, 0, 0.24)');
+      selGrad.addColorStop(1, 'rgba(255, 85, 0, 0.18)');
+      ctx.fillStyle = selGrad;
+      ctx.fillRect(startX, 0, selWidth, height);
+
+      // Draw Waveform Bars
+      const peaks = state.waveformPeaks;
+      const barCount = peaks.length;
+      const step = width / barCount;
+      const barWidth = Math.max(2, step * 0.62);
+
+      for (let i = 0; i < barCount; i++) {
+        const x = i * step + (step - barWidth) / 2;
+        const barH = peaks[i] * (height * 0.78);
+        const y = (height - barH) / 2;
+        const inSelection = x >= startX && x <= endX;
+
+        ctx.fillStyle = inSelection ? '#FF6B00' : '#3A3A46';
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barH, 2);
+        ctx.fill();
+      }
+
+      // Selection Left & Right Precision Handles
+      ctx.strokeStyle = '#FF7A00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(startX, 0);
+      ctx.lineTo(startX, height);
+      ctx.moveTo(endX, 0);
+      ctx.lineTo(endX, height);
+      ctx.stroke();
+
+      // Grip tabs on selection edges
+      ctx.fillStyle = '#FF5500';
+      ctx.beginPath();
+      ctx.roundRect(startX - 4, height / 2 - 14, 8, 28, 3);
+      ctx.roundRect(endX - 4, height / 2 - 14, 8, 28, 3);
+      ctx.fill();
+
+      // Active Playhead Line if Playing
+      if (playheadSec !== null && playheadSec >= state.clipStart && playheadSec <= state.clipEnd) {
+        const px = (playheadSec / state.duration) * width;
+        ctx.strokeStyle = '#F3D06B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, height);
+        ctx.stroke();
+      }
+    }
+
+    function syncClipUI() {
+      const winLen = Math.max(0.5, state.clipEnd - state.clipStart);
+      document.getElementById('stat-track-length').textContent = formatTimecode(state.duration);
+      document.getElementById('stat-clip-start').textContent = formatTimecode(state.clipStart);
+      document.getElementById('stat-clip-end').textContent = formatTimecode(state.clipEnd);
+      document.getElementById('stat-window-len').textContent = `${winLen.toFixed(1)} s`;
+
+      document.getElementById('wf-mid-time').textContent = formatTimecode(state.duration / 2);
+      document.getElementById('wf-end-time').textContent = formatTimecode(state.duration);
+
+      const sStart = document.getElementById('slider-start');
+      const sEnd = document.getElementById('slider-end');
+      sStart.max = Math.max(0, state.duration - 1).toFixed(1);
+      sEnd.max = state.duration.toFixed(1);
+      sStart.value = state.clipStart.toFixed(1);
+      sEnd.value = state.clipEnd.toFixed(1);
+
+      document.getElementById('label-start-sec').textContent = `${state.clipStart.toFixed(1)}s`;
+      document.getElementById('label-end-sec').textContent = `${state.clipEnd.toFixed(1)}s`;
+
+      document.getElementById('console-clip-range').textContent =
+        `${formatTimecode(state.clipStart)} → ${formatTimecode(state.clipEnd)} (${winLen.toFixed(1)}s)`;
+
+      drawWaveform();
+    }
+
+    // Canvas Dragging Support (Mouse & Touch for iPad Safari)
+    function initWaveformInteraction() {
+      const canvas = document.getElementById('waveform-canvas');
+      let isDragging = false;
+      let dragOffsetSec = 0;
+
+      function getClientX(e) {
+        return e.touches ? e.touches[0].clientX : e.clientX;
+      }
+
+      function onPointerDown(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clickRatio = Math.min(1, Math.max(0, (getClientX(e) - rect.left) / rect.width));
+        const clickedSec = clickRatio * state.duration;
+        const currentLen = state.clipEnd - state.clipStart;
+
+        isDragging = true;
+        if (clickedSec >= state.clipStart && clickedSec <= state.clipEnd) {
+          dragOffsetSec = clickedSec - state.clipStart;
+        } else {
+          dragOffsetSec = currentLen / 2;
+          const newStart = Math.min(Math.max(0, clickedSec - dragOffsetSec), Math.max(0, state.duration - currentLen));
+          state.clipStart = Number(newStart.toFixed(1));
+          state.clipEnd = Number(Math.min(state.duration, state.clipStart + currentLen).toFixed(1));
+          syncClipUI();
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        if (e.cancelable) e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (getClientX(e) - rect.left) / rect.width));
+        const pointerSec = ratio * state.duration;
+        const currentLen = state.clipEnd - state.clipStart;
+
+        let newStart = pointerSec - dragOffsetSec;
+        newStart = Math.max(0, Math.min(newStart, state.duration - currentLen));
+        state.clipStart = Number(newStart.toFixed(1));
+        state.clipEnd = Number((state.clipStart + currentLen).toFixed(1));
+        syncClipUI();
+      }
+
+      function onPointerUp() {
+        isDragging = false;
+      }
+
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      canvas.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO API PLAYBACK (REAL FILE OR SYNTHESIZED STUDIO PREVIEW)
+    // =========================================================================
+    function stopClipPlayback() {
+      state.isPlaying = false;
+      if (state.sourceNode) {
+        try { state.sourceNode.stop(); } catch (_) {}
+        state.sourceNode = null;
+      }
+      if (state.playTimeout) clearTimeout(state.playTimeout);
+      if (state.playheadRaf) cancelAnimationFrame(state.playheadRaf);
+
+      document.getElementById('icon-play').classList.remove('hidden');
+      document.getElementById('icon-pause').classList.add('hidden');
+      document.getElementById('btn-play-text').textContent = 'Play 15s Clip';
+      drawWaveform();
+    }
+
+    function playClipPreview() {
+      if (state.isPlaying) {
+        stopClipPlayback();
+        return;
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+
+      const clipDur = Math.max(0.5, state.clipEnd - state.clipStart);
+      state.isPlaying = true;
+      state.playStartTimeCtx = state.audioCtx.currentTime;
+
+      document.getElementById('icon-play').classList.add('hidden');
+      document.getElementById('icon-pause').classList.remove('hidden');
+      document.getElementById('btn-play-text').textContent = 'Stop Preview';
+
+      if (state.audioBuffer) {
+        // Real uploaded audio playback
+        const src = state.audioCtx.createBufferSource();
+        src.buffer = state.audioBuffer;
+        src.connect(state.audioCtx.destination);
+        src.start(0, state.clipStart, clipDur);
+        state.sourceNode = src;
+      } else {
+        // Synthesized warm A# minor studio chord & 808 pulse preview for Demo Track
+        const now = state.audioCtx.currentTime;
+        const freqs = [116.54, 174.61, 207.65, 277.18]; // A#2, F3, G#3, C#4
+        const masterGain = state.audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.001, now);
+        masterGain.gain.exponentialRampToValueAtTime(0.14, now + 0.15);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + Math.min(clipDur, 4.0));
+        masterGain.connect(state.audioCtx.destination);
+
+        freqs.forEach((f) => {
+          const osc = state.audioCtx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + Math.min(clipDur, 4.0));
         });
-        const d = await r.json();
-        if (d.error) {
-          genStatus.textContent = d.error;
+      }
+
+      // Animate Playhead
+      function updatePlayhead() {
+        if (!state.isPlaying) return;
+        const elapsed = state.audioCtx.currentTime - state.playStartTimeCtx;
+        const currentPos = state.clipStart + elapsed;
+        if (currentPos >= state.clipEnd) {
+          stopClipPlayback();
           return;
         }
-        currentCards = d.cards || {};
-        document.getElementById('preview-instrumentation').textContent = currentCards.instrumentation || '';
-        document.getElementById('preview-midiChords').textContent = currentCards.midiChords || '';
-        document.getElementById('preview-leadVocal').textContent = currentCards.leadVocal || '';
-        document.getElementById('preview-harmonyPatch').textContent = currentCards.harmonyPatch || '';
-        genStatus.textContent = 'Cards ready—tap any card below to open its full pop-up sheet.';
-        resultsSection.classList.remove('hidden');
-      } catch (err) {
-        genStatus.textContent = err.message;
+        drawWaveform(currentPos);
+        state.playheadRaf = requestAnimationFrame(updatePlayhead);
       }
-    };
+      updatePlayhead();
 
-    document.querySelectorAll('.patch-card').forEach((card) => {
-      card.onclick = () => {
-        const key = card.getAttribute('data-key');
-        const title = card.getAttribute('data-title');
-        modalTitle.textContent = title;
-        modalBody.textContent = currentCards[key] || 'No patch details available.';
-        patchModal.classList.remove('hidden');
-      };
+      state.playTimeout = setTimeout(() => {
+        stopClipPlayback();
+      }, clipDur * 1000);
+    }
+
+    // =========================================================================
+    // 5. RENDER UI SECTIONS (EQ BARS, DAW TILES, PATCH CARDS)
+    // =========================================================================
+    function renderEQBars() {
+      const container = document.getElementById('eq-bands-container');
+      container.innerHTML = EQ_BANDS.map(band => `
+        <div class="bg-obsidian border border-borderSubtle rounded-xl p-2.5 flex flex-col items-center">
+          <span class="text-[11px] font-mono font-bold ${band.highlight ? 'text-savageGoldLight' : 'text-gray-300'} mb-2">
+            ${band.pct}%
+          </span>
+          <div class="w-full h-14 bg-panel rounded-lg flex items-end overflow-hidden p-0.5 border border-borderSubtle/60">
+            <div class="w-full rounded-md transition-all duration-500 ${
+              band.highlight
+                ? 'bg-gradient-to-t from-savageOrange via-savageAmber to-savageGoldLight'
+                : 'bg-gradient-to-t from-savageOrange/70 to-savageAmber/80'
+            }" style="height: ${Math.max(8, band.pct)}%"></div>
+          </div>
+          <span class="text-[10px] font-mono text-gray-400 mt-2 truncate">${band.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderDAWTiles() {
+      const grid = document.getElementById('daw-grid');
+      grid.innerHTML = DAW_OPTIONS.map((daw, index) => {
+        const isSelected = state.selectedDAW === daw.id;
+        const spanClass = index === 4 ? 'sm:col-span-2' : '';
+        return `
+          <button type="button" data-daw="${daw.id}" class="${spanClass} daw-tile text-left p-3.5 rounded-xl border transition-all relative flex items-center justify-between gap-3 ${
+            isSelected
+              ? 'bg-gradient-to-br from-savageOrange/20 via-panel to-obsidian border-savageOrange shadow-orange-glow'
+              : 'bg-obsidian hover:bg-panel border-borderSubtle hover:border-gray-600'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 ${
+                isSelected
+                  ? 'bg-savageOrange text-white shadow-sm'
+                  : 'bg-panel border border-borderSubtle text-gray-300'
+              }">
+                ${daw.code}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-white truncate">${daw.id}</div>
+                <div class="text-[11px] font-mono text-gray-400 truncate">${daw.platforms}</div>
+              </div>
+            </div>
+            <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
+              isSelected ? 'bg-savageOrange text-white' : 'border border-gray-600 text-transparent'
+            }">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.daw-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDAW = btn.dataset.daw;
+          document.getElementById('console-daw-lock').textContent = `${state.selectedDAW} (Stock Only)`;
+          document.getElementById('console-daw-footer').textContent = state.selectedDAW;
+          document.getElementById('output-daw-pill').textContent = `${state.selectedDAW.toUpperCase()} EDITION`;
+          renderDAWTiles();
+          renderPatchCards();
+        });
+      });
+    }
+
+    function renderPatchCards() {
+      const cards = getPatchCardsForDAW(state.selectedDAW);
+      const grid = document.getElementById('patch-cards-grid');
+
+      // Update Master Card metadata
+      const cleanTitle = state.trackName.replace(/\.[^/.]+$/, '');
+      document.getElementById('overview-track-name').textContent = cleanTitle;
+      document.getElementById('overview-timestamp').textContent =
+        `Analyzed Window: ${formatTimecode(state.clipStart)} – ${formatTimecode(state.clipEnd)} · Target: ${state.selectedDAW}`;
+      document.getElementById('ov-bpm').textContent = `${state.bpm} BPM`;
+      document.getElementById('ov-key').textContent = state.key;
+      document.getElementById('ov-peak').textContent = `${state.peak} Peak`;
+
+      // Render Structure Pills
+      const sections = [
+        { name: 'Intro', time: '0:00 – 0:28', active: false },
+        { name: 'Verse 1', time: '0:28 – 1:12', active: false },
+        { name: 'Chorus', time: '1:12 – 1:54', active: false },
+        { name: 'Verse 2', time: '1:54 – 2:45', active: false },
+        { name: 'Bridge / Drop', time: '2:45 – 3:40', active: false },
+        { name: 'Outro Hook (Sampled)', time: `${formatTimecode(state.clipStart)} – ${formatTimecode(state.clipEnd)}`, active: true }
+      ];
+      document.getElementById('structure-pills').innerHTML = sections.map(s => `
+        <div class="px-3 py-1.5 rounded-lg text-xs font-mono border print-box ${
+          s.active
+            ? 'bg-savageOrange/15 border-savageOrange/50 text-white font-semibold'
+            : 'bg-obsidian border-borderSubtle text-gray-400'
+        }">
+          <span>${s.name}</span>
+          <span class="opacity-70 ml-1.5">${s.time}</span>
+        </div>
+      `).join('');
+
+      // Render Individual Patch Cards
+      grid.innerHTML = cards.map((card, i) => {
+        // Rotary SVG Dial Helper
+        const dialsHTML = card.dials.map(d => {
+          const angle = -135 + (d.val / 100) * 270;
+          return `
+            <div class="bg-obsidian border border-borderSubtle rounded-xl p-2.5 flex flex-col items-center print-box">
+              <div class="relative w-10 h-10 rounded-full bg-panel border border-gray-600 flex items-center justify-center shadow-inner">
+                <div class="w-1 h-4 bg-savageOrange rounded-full origin-bottom -translate-y-1.5" style="transform: rotate(${angle}deg) translateY(-4px);"></div>
+              </div>
+              <span class="text-xs font-mono font-bold text-white print-text-dark mt-1.5">${d.val}%</span>
+              <span class="text-[10px] font-mono text-gray-400 print-text-muted">${d.name}</span>
+            </div>
+          `;
+        }).join('');
+
+        // FX Chain Pills
+        const fxHTML = card.fxChain.map(fx => `
+          <span class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderSubtle text-[11px] font-mono text-gray-200 print-box">
+            ${fx}
+          </span>
+        `).join('');
+
+        // Pattern or 16-Step Drum Grid
+        let patternHTML = '';
+        if (card.patternType === 'steps') {
+          const stepBoxes = card.steps.map((hit, idx) => `
+            <div class="h-7 rounded flex items-center justify-center text-[10px] font-mono font-bold border ${
+              hit
+                ? 'bg-savageOrange border-savageAmber text-white'
+                : 'bg-obsidian border-borderSubtle text-gray-600 print-box'
+            }">
+              ${idx + 1}
+            </div>
+          `).join('');
+          patternHTML = `
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400 print-text-muted">${card.patternLabel}</div>
+              <div class="grid grid-cols-8 sm:grid-cols-16 gap-1">${stepBoxes}</div>
+            </div>
+          `;
+        } else {
+          patternHTML = `
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400 print-text-muted">${card.patternLabel}</div>
+              <div class="bg-obsidian border border-borderSubtle rounded-xl p-3 font-mono text-xs text-gray-200 leading-relaxed print-box">
+                ${card.patternContent}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-studio border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-studio-card print-card flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <!-- Card Top Header -->
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold text-savageGoldLight print-text-dark">0${i + 1}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-savageOrange/15 text-savageOrange border border-savageOrange/30 print-badge">
+                      ${card.category}
+                    </span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-bold text-white print-text-dark mt-1">${card.title}</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderSubtle text-[11px] font-mono text-gray-300 print-box shrink-0">
+                  Preset: <strong class="text-white print-text-dark">${card.preset}</strong>
+                </span>
+              </div>
+
+              <!-- Exact DAW Click Path Breadcrumb -->
+              <div class="bg-obsidian/90 border border-borderSubtle rounded-xl px-3.5 py-2.5 print-box">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400 print-text-muted">DAW Click Path</div>
+                <div class="text-xs font-mono text-savageGoldLight print-text-dark mt-0.5 break-words">
+                  ${card.clickPath}
+                </div>
+              </div>
+
+              <!-- Rotary Dial Readouts -->
+              <div class="grid grid-cols-4 gap-2.5">
+                ${dialsHTML}
+              </div>
+
+              <!-- Numbered FX Chain -->
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400 print-text-muted">Numbered FX Chain</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${fxHTML}
+                </div>
+              </div>
+
+              <!-- MIDI / Step Grid -->
+              ${patternHTML}
+            </div>
+
+            <!-- Highlighted Ear-Check Tip Callout -->
+            <div class="bg-savageGold/10 border border-savageGold/30 rounded-xl p-3.5 print-box">
+              <div class="flex items-start gap-2.5">
+                <span class="text-savageGoldLight text-sm mt-0.5">🎧</span>
+                <div>
+                  <div class="text-[10px] font-mono uppercase tracking-wider font-bold text-savageGoldLight print-text-dark">
+                    Ear-Check Tip
+                  </div>
+                  <p class="text-xs text-gray-200 print-text-dark mt-0.5 leading-relaxed">
+                    ${card.earCheck}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. FILE UPLOAD DECODING, SLIDERS & EXPORT ACTIONS
+    // =========================================================================
+    async function handleAudioFileUpload(file) {
+      if (!file) return;
+      stopClipPlayback();
+      state.trackName = file.name;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+
+      document.getElementById('track-title').textContent = file.name;
+      document.getElementById('track-badge').textContent = 'LOCAL FILE';
+      document.getElementById('track-meta').textContent = `${sizeMB} MB · Decoding waveform...`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+        const decoded = await state.audioCtx.decodeAudioData(arrayBuffer);
+
+        state.audioBuffer = decoded;
+        state.duration = Number(decoded.duration.toFixed(1));
+        const channelData = decoded.getChannelData(0);
+
+        // Compute 160 peaks for waveform visualization & find loudest 15s window
+        const totalBars = 160;
+        const blockSize = Math.floor(channelData.length / totalBars);
+        const peaks = [];
+        let maxPeakVal = 0;
+
+        for (let i = 0; i < totalBars; i++) {
+          let sum = 0;
+          for (let j = 0; j < blockSize; j++) {
+            const val = Math.abs(channelData[i * blockSize + j] || 0);
+            if (val > maxPeakVal) maxPeakVal = val;
+            sum += val * val;
+          }
+          peaks.push(Math.min(1, Math.sqrt(sum / blockSize) * 2.4));
+        }
+
+        state.waveformPeaks = peaks;
+        const peakDb = maxPeakVal > 0 ? (20 * Math.log10(maxPeakVal)).toFixed(1) : '-1.2';
+        state.peak = `${peakDb} dB`;
+        document.getElementById('metric-peak').textContent = state.peak;
+
+        autoDetectLoudestWindow(false);
+        document.getElementById('track-meta').textContent =
+          `${sizeMB} MB · ${formatTimecode(state.duration)} Total · ${(decoded.sampleRate / 1000).toFixed(1)} kHz`;
+        showToast(`Loaded "${file.name}" (${formatTimecode(state.duration)})`, 'gold');
+      } catch (err) {
+        // Fallback if browser codec doesn't support specific container
+        state.audioBuffer = null;
+        state.waveformPeaks = generateDemoPeaks(160);
+        document.getElementById('track-meta').textContent = `${sizeMB} MB · Ready for 15s Trim`;
+        syncClipUI();
+        showToast(`Track attached: ${file.name}`, 'orange');
+      }
+    }
+
+    function autoDetectLoudestWindow(notify = true) {
+      const winLen = Math.min(15.0, state.duration);
+      const peaks = state.waveformPeaks;
+      const barsPerWin = Math.max(1, Math.round((winLen / state.duration) * peaks.length));
+
+      let bestIdx = 0;
+      let bestEnergy = -1;
+      for (let i = 0; i <= peaks.length - barsPerWin; i++) {
+        let energy = 0;
+        for (let j = 0; j < barsPerWin; j++) energy += peaks[i + j];
+        if (energy > bestEnergy) {
+          bestEnergy = energy;
+          bestIdx = i;
+        }
+      }
+
+      const startSec = (bestIdx / peaks.length) * state.duration;
+      state.clipStart = Number(Math.max(0, Math.min(startSec, state.duration - winLen)).toFixed(1));
+      state.clipEnd = Number(Math.min(state.duration, state.clipStart + winLen).toFixed(1));
+      syncClipUI();
+      if (notify) {
+        showToast(`Locked onto loudest 15s pocket (${formatTimecode(state.clipStart)} – ${formatTimecode(state.clipEnd)})`, 'gold');
+      }
+    }
+
+    function copyBlueprintPlainText() {
+      const cards = getPatchCardsForDAW(state.selectedDAW);
+      const lines = [
+        `THE SAVAGE CODE BLUEPRINT — ${state.selectedDAW.toUpperCase()} EDITION`,
+        `Track: ${state.trackName}`,
+        `Window: ${formatTimecode(state.clipStart)} – ${formatTimecode(state.clipEnd)} | ${state.bpm} BPM | ${state.key} | Peak ${state.peak}`,
+        `============================================================`,
+        ...cards.map((c, i) => [
+          `0${i + 1}. ${c.title} [${c.category}] — Preset: ${c.preset}`,
+          `   Path: ${c.clickPath}`,
+          `   Dials: ${c.dials.map(d => `${d.name} ${d.val}%`).join(' | ')}`,
+          `   FX: ${c.fxChain.join(' -> ')}`,
+          `   Ear-Check: ${c.earCheck}`,
+          ``
+        ].join('\n'))
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = lines;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Studio Patch Cards copied to clipboard as plain text!', 'gold');
+      } catch (_) {
+        showToast('Unable to copy text in this browser context.', 'orange');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 7. INITIALIZE WORKSTATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      state.waveformPeaks = generateDemoPeaks(160);
+      renderEQBars();
+      renderDAWTiles();
+      syncClipUI();
+      renderPatchCards();
+      initWaveformInteraction();
+
+      // Resize canvas cleanly on orientation / viewport changes
+      window.addEventListener('resize', () => drawWaveform());
+
+      // Dropzone & File Input Events
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('audio-file-input');
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleAudioFileUpload(e.target.files[0]);
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-savageOrange', 'bg-panel');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('border-savageOrange', 'bg-panel');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-savageOrange', 'bg-panel');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleAudioFileUpload(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Dual Precision Sliders (Enforcing max 15.0s window)
+      const sliderStart = document.getElementById('slider-start');
+      const sliderEnd = document.getElementById('slider-end');
+
+      sliderStart.addEventListener('input', () => {
+        let newStart = parseFloat(sliderStart.value);
+        if (newStart >= state.clipEnd) newStart = Math.max(0, state.clipEnd - 0.5);
+        state.clipStart = Number(newStart.toFixed(1));
+        if (state.clipEnd - state.clipStart > 15.0) {
+          state.clipEnd = Number((state.clipStart + 15.0).toFixed(1));
+        }
+        syncClipUI();
+      });
+
+      sliderEnd.addEventListener('input', () => {
+        let newEnd = parseFloat(sliderEnd.value);
+        if (newEnd <= state.clipStart) newEnd = Math.min(state.duration, state.clipStart + 0.5);
+        state.clipEnd = Number(newEnd.toFixed(1));
+        if (state.clipEnd - state.clipStart > 15.0) {
+          state.clipStart = Number((state.clipEnd - 15.0).toFixed(1));
+        }
+        syncClipUI();
+      });
+
+      // Transport & Auto-Detect Buttons
+      document.getElementById('btn-play-clip').addEventListener('click', playClipPreview);
+      document.getElementById('btn-auto-loudest').addEventListener('click', () => autoDetectLoudestWindow(true));
+
+      // Generate Blueprint CTA with Studio Synthesis State
+      const btnGenerate = document.getElementById('btn-generate');
+      btnGenerate.addEventListener('click', () => {
+        const label = document.getElementById('btn-generate-label');
+        const sparkle = document.getElementById('gen-sparkle-icon');
+        const spinner = document.getElementById('gen-spinner-icon');
+
+        btnGenerate.disabled = true;
+        sparkle.classList.add('hidden');
+        spinner.classList.remove('hidden');
+        label.textContent = `Synthesizing ${state.selectedDAW} Patch Cards...`;
+
+        setTimeout(() => {
+          renderPatchCards();
+          btnGenerate.disabled = false;
+          sparkle.classList.remove('hidden');
+          spinner.classList.add('hidden');
+          label.textContent = 'Generate Savage Code Blueprint';
+
+          showToast(`Blueprint engineered for ${state.selectedDAW}!`, 'gold');
+          document.getElementById('patch-cards-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 650);
+      });
+
+      // Export PDF & Copy Text Actions
+      document.getElementById('btn-export-pdf').addEventListener('click', () => {
+        window.print();
+      });
+      document.getElementById('btn-copy-text').addEventListener('click', copyBlueprintPlainText);
+
+      // Account Button Feedback
+      document.getElementById('btn-account').addEventListener('click', () => {
+        showToast('Signed in as Savage Studio Pro · Local Session Active', 'gold');
+      });
     });
-
-    document.getElementById('closeModalBtn').onclick = () => {
-      patchModal.classList.add('hidden');
-    };
-
-    patchModal.onclick = (e) => {
-      if (e.target === patchModal) patchModal.classList.add('hidden');
-    };
-
-    init();
   </script>
 </body>
 </html>
