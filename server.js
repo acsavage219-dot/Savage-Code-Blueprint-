@@ -218,7 +218,6 @@ Return ONLY valid JSON with these exact four string keys. Do not include markdow
   }
 });
 
-// Frontend fallback.
 app.use((req, res, next) => {
   if (req.method !== 'GET' || req.path.startsWith('/api/')) {
     return next();
