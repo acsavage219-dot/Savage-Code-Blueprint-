@@ -55,7 +55,6 @@ Return ONLY valid JSON with these exact four string keys (no markdown fences):
         }
       });
     }
-
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
       contents,
