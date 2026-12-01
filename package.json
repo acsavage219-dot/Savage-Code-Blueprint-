@@ -1,5 +1,13 @@
-├── package.json
-├── server.js
-└── public/
-    └── index.html
-
+{
+  "name": "savage-code-blueprint",
+  "version": "1.0.0",
+  "description": "Savage Code Blueprint Studio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "express": "^5.1.0"
+  }
+}
