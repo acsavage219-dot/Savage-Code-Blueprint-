@@ -9,7 +9,7 @@ function clamp(val, min, max, fallback) {
 
 function runFfmpeg(args) {
   return new Promise((resolve, reject) => {
-    execFile(ffmpegPath, args, { maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => {
+    execFile(ffmpegPath, args, { maxBuffer: 1024 * 1024 * 15 }, (error, stdout, stderr) => {
       if (error) {
         console.error('FFmpeg Command:', ffmpegPath, args.join(' '));
         console.error('FFmpeg stderr:', stderr);
@@ -20,11 +20,12 @@ function runFfmpeg(args) {
   });
 }
 
-// Optimizes uploaded file for fast Gemini analysis on Render free tier
+// Extracts audio from MP3, M4A, MP4, WAV, etc. into mono 24kHz MP3 for Gemini
 async function normalizeAudioForAI(inputPath, outputPath) {
   const args = [
     '-y',
     '-i', inputPath,
+    '-vn',
     '-t', '90',
     '-ac', '1',
     '-ar', '24000',
@@ -34,7 +35,7 @@ async function normalizeAudioForAI(inputPath, outputPath) {
   await runFfmpeg(args);
 }
 
-// Builds safe, clamped FFmpeg filtergraph and outputs 48kHz 16-bit stereo WAV
+// Builds clamped FFmpeg filtergraph and exports 48kHz 16-bit stereo WAV from MP3/M4A/MP4/WAV
 async function renderVocalPreview(inputPath, outputPath, rawParams = {}) {
   const hpHz = clamp(rawParams.highpassHz, 20, 20000, 85);
   const deessHz = clamp(rawParams.deessHz, 4000, 6000, 5200);
@@ -62,6 +63,7 @@ async function renderVocalPreview(inputPath, outputPath, rawParams = {}) {
   const args = [
     '-y',
     '-i', inputPath,
+    '-vn',
     '-t', '60',
     '-af', filterGraph,
     '-ar', '48000',
