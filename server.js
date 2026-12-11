@@ -1,242 +1,134 @@
 const express = require('express');
+const cors = require('cors');
+const multer = require('multer');
+const fs = require('fs');
 const path = require('path');
-const { GoogleGenAI } = require('@google/genai');
+const { analyzeTrackBlueprint } = require('./services/aiAnalyzer');
+const { normalizeAudioForAI, renderVocalPreview } = require('./services/audioProcessor');
 
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 3000;
 
-const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
-
+app.use(cors());
 app.use(express.json({ limit: '25mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-const ai = process.env.GEMINI_API_KEY
-  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-  : null;
+// Use Render's ephemeral /tmp directory so disk storage never fills up
+const upload = multer({
+  dest: '/tmp/savage-uploads/',
+  limits: { fileSize: 35 * 1024 * 1024 } // 35MB max raw upload before optimization
+});
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+function cleanupFiles(filePaths) {
+  for (const fp of filePaths) {
+    if (fp && fs.existsSync(fp)) {
+      try {
+        fs.unlinkSync(fp);
+      } catch (err) {
+        console.warn(`Cleanup warning for ${fp}:`, err.message);
+      }
+    }
+  }
+}
 
+// Health and config endpoint (never exposes raw API keys)
 app.get('/api/config', (req, res) => {
   res.json({
-    firebase: {
-      apiKey: process.env.FIREBASE_API_KEY || '',
-      authDomain: process.env.FIREBASE_AUTH_DOMAIN || '',
-      projectId: process.env.FIREBASE_PROJECT_ID || ''
-    }
+    appName: 'The Savage Code Blueprint',
+    owner: 'Fanatic Fashions LLC',
+    model: 'gemini-4-hydrogen',
+    apiReady: Boolean(process.env.GEMINI_API_KEY),
+    supportedDaws: ['BandLab', 'FL Studio', 'Logic Pro', 'Ableton Live', 'GarageBand']
   });
 });
 
-app.post('/api/analyze', async (req, res) => {
+// Core Audio-to-DAW Blueprint Analysis Endpoint
+app.post('/api/analyze', upload.single('audio'), async (req, res) => {
+  const tempFiles = [];
   try {
-    if (!ai) {
+    if (!process.env.GEMINI_API_KEY) {
       return res.status(500).json({
-        error: 'GEMINI_API_KEY is not configured on Render.'
+        error: 'GEMINI_API_KEY is missing in server environment variables.'
       });
     }
 
-    const {
-      trackNotes,
-      daw,
-      audioBase64,
-      audioMimeType,
-      audioFileName
-    } = req.body || {};
-
-    const targetDaw = String(daw || 'BandLab').slice(0, 60);
-
-    const notes = typeof trackNotes === 'string'
-      ? trackNotes.slice(0, 10000)
-      : 'Analyze the uploaded audio clip and build a stock studio remake blueprint.';
-
-    const promptText = `You are The Savage Code Blueprint AI-to-MIDI and DAW remake engine.
-
-Target DAW: ${targetDaw}
-
-Measured Stats & User Notes:
-"${notes}"
-
-${audioFileName ? `Audio File: ${String(audioFileName).slice(0, 200)}` : 'No audio clip attached; analyze from stats and notes.'}
-
-Build an actionable ${targetDaw} remake blueprint using ONLY stock instruments, real click paths, practical knob and parameter settings, numbered FX chains, and concrete musical notes and chords.
-
-IMPORTANT ANALYSIS RULES:
-
-- Analyze only the audio and information actually supplied.
-- Do not invent instruments, presets, notes, chords, BPM, keys, or musical parts.
-- Distinguish detected musical information from estimates and suggested production methods.
-- If audio is not supplied, do not claim to have listened to or analyzed audio.
-- If BPM, key, notes, chords, or time signature cannot be confidently determined, label them as estimates or uncertain.
-- Use actual stock tools available in the selected DAW.
-- Do not invent click paths or stock presets.
-- Give practical settings that users can actually follow.
-- Never pretend estimated settings are exact measurements.
-
-Return ONLY valid JSON with these exact four string keys. Do not include markdown fences or text outside the JSON:
-
-{
-  "instrumentation": "List each instrument layer (Sub/Bass, Keys/Chords, Lead/Melody, Drums) with exact ${targetDaw} click path where known, stock preset name where identifiable, practical knob/dial settings, and numbered stock FX chain.",
-  "midiChords": "State detected or estimated BPM, Key, Time Signature, bar-by-bar chord progression, bassline MIDI note sequence with octaves, and drum groove grid. Clearly label uncertain musical information.",
-  "leadVocal": "Step-by-step ${targetDaw} lead vocal chain with actual stock effect names, practical EQ frequency cuts and boosts, compressor ratio/threshold/attack/release, saturation/de-esser where available, and delay/reverb send percentages.",
-  "harmonyPatch": "Multi-layer harmony stack patch with practical interval voicings (+3rd, +5th, octave, low double), stereo L/R panning percentages, EQ carving, spatial FX chain in ${targetDaw}, and an Ear-Check Tip."
-}`;
-
-    const parts = [
-      { text: promptText }
-    ];
-
-    if (audioBase64) {
-      if (typeof audioBase64 !== 'string') {
-        return res.status(400).json({
-          error: 'Audio data must be supplied as a Base64 string.'
-        });
-      }
-
-      let cleanBase64 = audioBase64;
-
-      if (cleanBase64.startsWith('data:')) {
-        const match = cleanBase64.match(/^data:([^;]+);base64,(.+)$/);
-
-        if (!match) {
-          return res.status(400).json({
-            error: 'The audio Data URL is invalid.'
-          });
-        }
-
-        cleanBase64 = match[2];
-      }
-
-      cleanBase64 = cleanBase64.replace(/\s/g, '');
-
-      if (
-        !cleanBase64 ||
-        !/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64) ||
-        cleanBase64.length % 4 !== 0
-      ) {
-        return res.status(400).json({
-          error: 'The audio Base64 data is invalid.'
-        });
-      }
-
-      const audioBuffer = Buffer.from(cleanBase64, 'base64');
-
-      if (!audioBuffer.length) {
-        return res.status(400).json({
-          error: 'The uploaded audio file is empty.'
-        });
-      }
-
-      if (audioBuffer.length > MAX_AUDIO_BYTES) {
-        return res.status(413).json({
-          error: 'The audio file must be 15 MB or smaller.'
-        });
-      }
-
-      const mimeType = String(audioMimeType || '')
-        .split(';')[0]
-        .trim()
-        .toLowerCase();
-
-      const supportedAudioTypes = [
-        'audio/wav',
-        'audio/x-wav',
-        'audio/mp3',
-        'audio/mpeg',
-        'audio/aiff',
-        'audio/aac',
-        'audio/ogg',
-        'audio/flac',
-        'audio/mp4'
-      ];
-
-      if (!supportedAudioTypes.includes(mimeType)) {
-        return res.status(400).json({
-          error: 'Unsupported audio format. Please upload WAV, MP3, AIFF, AAC, OGG, FLAC, or MP4 audio.'
-        });
-      }
-
-      parts.push({
-        inlineData: {
-          mimeType,
-          data: cleanBase64
-        }
-      });
+    if (!req.file) {
+      return res.status(400).json({ error: 'No audio file uploaded.' });
     }
 
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: [
-        {
-          role: 'user',
-          parts
-        }
-      ],
-      config: {
-        responseMimeType: 'application/json',
-        temperature: 0.25,
-        maxOutputTokens: 4000
-      }
+    tempFiles.push(req.file.path);
+    const targetDaw = req.body.daw || 'BandLab';
+    const focusMode = req.body.focusMode || 'Full Track & Vocal Blueprint';
+
+    // Standardize audio via FFmpeg (mono 24kHz MP3, capped at 90s for fast inference on Render free tier)
+    const optimizedPath = `${req.file.path}_ai_opt.mp3`;
+    await normalizeAudioForAI(req.file.path, optimizedPath);
+    tempFiles.push(optimizedPath);
+
+    const blueprint = await analyzeTrackBlueprint({
+      audioPath: optimizedPath,
+      mimeType: 'audio/mp3',
+      targetDaw,
+      focusMode,
+      originalName: req.file.originalname
     });
-
-    const rawText = (response.text || '')
-      .replace(/^```json\s*/i, '')
-      .replace(/```\s*$/i, '')
-      .trim();
-
-    if (!rawText) {
-      return res.status(502).json({
-        error: 'The AI returned an empty response. Please try again.'
-      });
-    }
-
-    let parsed;
-
-    try {
-      parsed = JSON.parse(rawText);
-    } catch (parseError) {
-      console.error('Gemini returned invalid JSON:', rawText);
-
-      return res.status(502).json({
-        error: 'The AI response was not valid JSON. Please try again.'
-      });
-    }
 
     res.json({
-      cards: {
-        instrumentation: parsed.instrumentation || 'No instrumentation details returned.',
-        midiChords: parsed.midiChords || 'No MIDI/chord details returned.',
-        leadVocal: parsed.leadVocal || 'No lead vocal patch returned.',
-        harmonyPatch: parsed.harmonyPatch || 'No harmony patch returned.'
-      }
+      success: true,
+      targetDaw,
+      blueprint
     });
-
   } catch (err) {
-    console.error('Blueprint generation error:', err);
-
+    console.error('Blueprint analysis error:', err);
     res.status(500).json({
-      error: err.message || 'Server error generating blueprint.'
+      error: err.message || 'Failed to analyze track blueprint.'
     });
+  } finally {
+    cleanupFiles(tempFiles);
   }
 });
 
-app.use((req, res, next) => {
-  if (req.method !== 'GET' || req.path.startsWith('/api/')) {
-    return next();
-  }
-
-  res.sendFile(
-    path.join(__dirname, 'public', 'index.html'),
-    (err) => {
-      if (err) next(err);
+// Real FFmpeg DSP Vocal/Mix Preview Renderer
+app.post('/api/process-preview', upload.single('audio'), async (req, res) => {
+  const tempFiles = [];
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No audio file uploaded for DSP preview.' });
     }
-  );
+    tempFiles.push(req.file.path);
+
+    let dspParams = {};
+    if (req.body.dspParams) {
+      try {
+        dspParams = JSON.parse(req.body.dspParams);
+      } catch (e) {
+        dspParams = {};
+      }
+    }
+
+    const outputWavPath = `${req.file.path}_processed.wav`;
+    await renderVocalPreview(req.file.path, outputWavPath, dspParams);
+    tempFiles.push(outputWavPath);
+
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('Content-Disposition', 'attachment; filename="Savage_Blueprint_Processed.wav"');
+
+    const stream = fs.createReadStream(outputWavPath);
+    stream.pipe(res);
+    stream.on('close', () => cleanupFiles(tempFiles));
+    stream.on('error', () => cleanupFiles(tempFiles));
+  } catch (err) {
+    console.error('DSP preview error:', err);
+    cleanupFiles(tempFiles);
+    res.status(500).json({ error: err.message || 'FFmpeg processing failed.' });
+  }
 });
 
-app.use((req, res) => {
-  res.status(404).json({
-    error: 'The requested route was not found.'
-  });
+// Fallback to SPA index.html
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`Savage Code Blueprint server listening on port ${PORT}`);
+  console.log(`The Savage Code Blueprint running on port ${PORT}`);
 });
