@@ -100,8 +100,51 @@ const blueprintSchema = {
   ]
 };
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function parseJsonSafe(rawText) {
+  const cleaned = String(rawText || '')
+    .trim()
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+async function callGeminiWithRetry(ai, requestPayload, maxAttempts = 3) {
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await ai.models.generateContent(requestPayload);
+    } catch (err) {
+      lastError = err;
+      const msg = String(err && err.message ? err.message : err);
+      const isTransient =
+        msg.includes('503') ||
+        msg.includes('UNAVAILABLE') ||
+        msg.includes('overloaded') ||
+        msg.includes('429') ||
+        msg.includes('RESOURCE_EXHAUSTED');
+
+      if (!isTransient || attempt === maxAttempts) {
+        throw err;
+      }
+      await sleep(attempt * 1200);
+    }
+  }
+  throw lastError;
+}
+
 async function analyzeTrackBlueprint({ audioPath, mimeType, targetDaw, focusMode, originalName }) {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured on the server.');
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
   const audioBuffer = fs.readFileSync(audioPath);
   const base64Audio = audioBuffer.toString('base64');
 
@@ -121,9 +164,9 @@ Target DAW: ${targetDaw}
 Analysis Focus: ${focusMode}
 
 Instructions:
-1. Listen closely to the audio's tempo (BPM), musical key, chord progression, bassline, drums, synth/instrument textures, and vocal production.
+1. Analyze the audio's tempo (BPM), musical key, chord progression, bassline, drums, synth/instrument textures, and vocal production.
 2. ${dawInstruction}
-3. Provide exact, actionable knob settings (Hz, dB, ms, ratios, panning percentages, and MIDI note names) so the producer can rebuild the track and vocal chain from scratch in ${targetDaw} with authentic human feel and radio-ready polish.
+3. Provide exact, actionable knob settings (Hz, dB, ms, ratios, panning percentages, and MIDI note names) so the producer can rebuild the track and vocal chain from scratch in ${targetDaw}.
 4. For dspValues, provide clean numeric targets:
    - highpassHz: between 60 and 120
    - deessHz: strictly between 4500 and 5800
@@ -133,7 +176,7 @@ Instructions:
    - wetMix: between 0.08 and 0.22
 `;
 
-  const response = await ai.models.generateContent({
+  const response = await callGeminiWithRetry(ai, {
     model: 'gemini-4-hydrogen',
     contents: [
       {
@@ -151,16 +194,16 @@ Instructions:
     ],
     config: {
       responseMimeType: 'application/json',
-      responseSchema: blueprintSchema,
-      temperature: 0.25
+      responseSchema: blueprintSchema
     }
   });
 
-  const text = response.text;
-  if (!text) {
-    throw new Error('Gemini returned an empty response.');
+  const rawText = response && response.text;
+  if (!rawText) {
+    throw new Error('Gemini 4 Hydrogen returned an empty response.');
   }
-  return JSON.parse(text);
+
+  return parseJsonSafe(rawText);
 }
 
 module.exports = { analyzeTrackBlueprint };
