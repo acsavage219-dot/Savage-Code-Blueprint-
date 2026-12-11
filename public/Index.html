@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Savage Code Blueprint — Audio-to-DAW &amp; Vocal Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="theme-marble-gold">
+  <div class="ambient-bg"></div>
+
+  <header class="top-bar">
+    <div class="brand-lockup">
+      <div class="brand-emblem">SCB</div>
+      <div>
+        <h1>THE SAVAGE CODE BLUEPRINT</h1>
+        <p class="brand-sub">CINEMATIC LUXURY FUNK &bull; AI AUDIO-TO-DAW ARCHITECT</p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <button id="themeToggleBtn" class="btn-ghost" title="Switch Marble Gold / Obsidian Studio Theme">
+        <span class="dot-gold"></span> Marble Gold
+      </button>
+      <button id="exportPdfBtn" class="btn-gold hidden" title="Export Complete Blueprint PDF">
+        Export Blueprint PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Control & Upload Console -->
+    <section class="console-panel glass-card">
+      <div class="console-grid">
+        <div id="dropZone" class="drop-zone" tabindex="0">
+          <input type="file" id="audioInput" accept="audio/*" hidden />
+          <div class="drop-icon">&#9835;</div>
+          <h2 id="fileTitle">Drop Master, Beat, or Vocal Stem</h2>
+          <p id="fileMeta">WAV, MP3, M4A, FLAC &bull; Auto-optimized client-side for zero timeouts</p>
+          <button type="button" id="browseBtn" class="btn-orange">Select Audio File</button>
+        </div>
+
+        <div class="config-stack">
+          <div class="field-group">
+            <label for="dawSelect">Target DAW Patch Translation</label>
+            <select id="dawSelect" class="luxury-select">
+              <option value="BandLab" selected>BandLab Studio (Stock Effects &amp; Instruments)</option>
+              <option value="FL Studio">FL Studio (Parametric EQ 2, Maximus, FLEX)</option>
+              <option value="Logic Pro">Logic Pro (Channel EQ, Studio VCA, Alchemy)</option>
+              <option value="Ableton Live">Ableton Live (EQ Eight, Glue Comp, Wavetable)</option>
+              <option value="GarageBand">GarageBand (Visual EQ, Alchemy Synth)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="focusSelect">Blueprint Extraction Mode</label>
+            <select id="focusSelect" class="luxury-select">
+              <option value="Full Track & Vocal Blueprint" selected>Full Track Remake + Lead &amp; Harmony Chains</option>
+              <option value="Beat & MIDI Sound Design">Beat Remake, Chords, Bass &amp; Drum Patches</option>
+              <option value="Lead & Harmony Vocal Chain">Lead Vocal, Harmony Stack &amp; Mastering Chain</option>
+            </select>
+          </div>
+
+          <button id="analyzeBtn" class="btn-primary-action" disabled>
+            Generate Savage Code Blueprint
+          </button>
+        </div>
+      </div>
+
+      <!-- Waveform & Audio Transport Bar (Hidden until file selected) -->
+      <div id="playerBar" class="player-bar hidden">
+        <div class="transport-controls">
+          <button id="playPauseBtn" class="btn-circle">&#9654;</button>
+          <button id="abToggleBtn" class="btn-pill" disabled title="Render DSP preview first to compare Original vs Processed">
+            Source: ORIGINAL
+          </button>
+          <button id="renderDspBtn" class="btn-ghost hidden">
+            Render Live DSP Preview (WAV)
+          </button>
+        </div>
+        <canvas id="waveformCanvas" width="900" height="68"></canvas>
+        <span id="timeDisplay" class="mono-tag">00:00 / 00:00</span>
+      </div>
+
+      <!-- Status / Progress Banner -->
+      <div id="statusBanner" class="status-banner hidden">
+        <div class="spinner"></div>
+        <span id="statusText">Decoding &amp; compressing audio cleanly in browser...</span>
+      </div>
+    </section>
+
+    <!-- Blank State Until Analysis Runs -->
+    <section id="emptyState" class="empty-state">
+      <p>Upload any reference track, beat, or vocal take above to unlock its DAW patch map, MIDI notes, and vocal chain cards.</p>
+    </section>
+
+    <!-- Pop-Up / Interactive Blueprint Cards Grid (Hidden until analysis completes) -->
+    <section id="blueprintDeck" class="blueprint-deck hidden">
+      <!-- Track Identity Hero Strip -->
+      <div class="identity-strip glass-card">
+        <div>
+          <span class="badge-orange" id="badgeGenre">CINEMATIC LUXURY FUNK</span>
+          <h2 id="resTitle">Track Blueprint</h2>
+          <p id="resSummary" class="muted-text"></p>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <span class="kpi-label">TEMPO</span>
+            <strong id="resBpm" class="kpi-val">-- BPM</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">KEY</span>
+            <strong id="resKey" class="kpi-val">--</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">METER</span>
+            <strong id="resMeter" class="kpi-val">4/4</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">TARGET LUFS</span>
+            <strong id="resLufs" class="kpi-val">-14 LUFS</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Interactive Pop-Out Cards -->
+      <div class="cards-grid">
+        <article class="blueprint-card glass-card" data-modal="modalMidi">
+          <div class="card-top">
+            <span class="card-num">01</span>
+            <button class="btn-pop" data-open="modalMidi">Pop-Out Card &#8599;</button>
+          </div>
+          <h3>MIDI, Chords &amp; Groove Map</h3>
+          <div id="previewMidi" class="card-preview"></div>
+        </article>
+
+        <article class="blueprint-card glass-card" data-modal="modalInstruments">
+          <div class="card-top">
+            <span class="card-num">02</span>
+            <button class="btn-pop" data-open="modalInstruments">Pop-Out Card &#8599;</button>
+          </div>
+          <h3 id="instCardHeading">DAW Instrumentation &amp; Patches</h3>
+          <div id="previewInstruments" class="card-preview"></div>
+        </article>
+
+        <article class="blueprint-card glass-card" data-modal="modalLeadVocal">
+          <div class="card-top">
+            <span class="card-num">03</span>
+            <button class="btn-pop" data-open="modalLeadVocal">Pop-Out Card &#8599;</button>
+          </div>
+          <h3>Lead Vocal Signal Chain</h3>
+          <div id="previewLeadVocal" class="card-preview"></div>
+        </article>
+
+        <article class="blueprint-card glass-card" data-modal="modalHarmonies">
+          <div class="card-top">
+            <span class="card-num">04</span>
+            <button class="btn-pop" data-open="modalHarmonies">Pop-Out Card &#8599;</button>
+          </div>
+          <h3>Harmonies, Width &amp; Mastering</h3>
+          <div id="previewHarmonies" class="card-preview"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-Up Modal Overlay -->
+  <div id="cardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window glass-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Blueprint Details</h2>
+        <div class="modal-actions">
+          <button id="copyModalBtn" class="btn-ghost">Copy Patch Notes</button>
+          <button id="closeModalBtn" class="btn-orange">&times; Close</button>
+        </div>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Fanatic Fashions LLC &bull; The Savage Code Blueprint &bull; All Rights Reserved</p>
+  </footer>
+
+  <script src="/App.js"></script>
+</body>
+</html>
